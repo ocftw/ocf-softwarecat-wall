@@ -269,7 +269,7 @@ a { color: var(--light); }
   background: repeating-conic-gradient(from -4deg at 50% 45%, rgba(206,0,88,.35) 0deg 7deg, transparent 7deg 18deg), radial-gradient(circle at 50% 45%, #6a2a8a, #2a0f3d 75%); }
 .boss-q { position: relative; z-index: 3; font-family: var(--f-num); font-weight: 700; font-size: clamp(90px, 11vw, 150px); line-height: 1; color: #fff;
   -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; text-shadow: 6px 6px 0 var(--ink), 0 0 28px #CE0058; transform: rotate(-6deg); }
-.cat-card.is-boss .card-mission { max-height: 5em; opacity: 1; }
+.cat-card.is-boss .card-mission { max-height: none; opacity: 1; }
 .fc-unknown { font-family: var(--f-num); font-weight: 700; color: #FF4D9A; letter-spacing: .2em; }
 @keyframes selpulse { 50% { box-shadow: 0 0 4px rgba(215,220,240,.3); } }
 

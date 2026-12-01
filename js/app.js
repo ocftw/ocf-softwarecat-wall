@@ -35,7 +35,7 @@
     cat: null,
     approved: [],
     mine: Store.get(K_MINE, []),
-    demoCount: CFG.DEMO_COUNT == null ? 12 : CFG.DEMO_COUNT,
+    demoCount: CFG.DEMO_COUNT == null ? 2 : CFG.DEMO_COUNT,
     protoOverride: false,
     sound: Store.get(K_SOUND, false),
     submitting: false,
@@ -317,7 +317,8 @@
     var boss = el('div', 'cat-card is-boss');
     boss.setAttribute('role', 'listitem');
     boss.style.setProperty('--cc', '#CE0058');
-    boss.setAttribute('aria-label', '最終魔王：封閉怪獸。集滿 ' + CFG.GOAL + ' 則支持，戰隊就能打倒它。');
+    var bossDesc = '由閉源軟硬體所打造的巨大怪獸，同時具有斷網衝擊波和實體切海底纜線的大刀、監控別人但自己不給監控的特殊鈦裝甲，我們只有集滿 ' + (CFG.GOAL || 50) + ' 則支持留言，用軟體貓戰隊來和他一戰！';
+    boss.setAttribute('aria-label', '最終魔王：封閉怪獸。' + bossDesc);
     // 怪獸的真面目留到大戰動畫再揭曉，卡面只放一個大問號
     var bArt = el('div', 'card-art boss-mystery');
     var q = el('span', 'boss-q', '?'); q.setAttribute('aria-hidden', 'true');
@@ -333,7 +334,7 @@
     });
     bMeta.appendChild(bStats);
     bMeta.appendChild(el('span', 'card-gear', '最終魔王'));
-    bMeta.appendChild(el('p', 'card-mission', '集滿 ' + CFG.GOAL + ' 則支持，戰隊就能打倒它。'));
+    bMeta.appendChild(el('p', 'card-mission', bossDesc));
     boss.appendChild(bArt); boss.appendChild(bName); boss.appendChild(bMeta);
     wrap.appendChild(boss);
     dots.appendChild(el('i'));
@@ -552,7 +553,7 @@
     }).catch(function (err) {
       if (saved) return;
       var code = err && err.code;
-      var msg = '送出失敗了，你寫的內容都還在。請檢查網路後再按一次「送出支持，拍張自拍」。';
+      var msg = '送出失敗了，你寫的內容都還在。請檢查網路後再按一次「送出支持順便拍張自拍」。';
       if (code === 'too_long') msg = '留言或名稱超過字數上限，請精簡後再送出。';
       else if (code === 'duplicate') msg = '這段留言剛剛已經送出過了，不用重複送出。';
       else if (code === 'empty') msg = '留言還是空白的，寫一句支持再送出吧。';
@@ -562,7 +563,7 @@
       showError(msg, null);
       if (window.console) console.warn('[catwall] submit failed:', err && err.message);
     }).then(function () {
-      state.submitting = false; btn.disabled = false; btn.textContent = '送出支持，拍張自拍';
+      state.submitting = false; btn.disabled = false; btn.textContent = '送出支持順便拍張自拍';
     });
   }
 
