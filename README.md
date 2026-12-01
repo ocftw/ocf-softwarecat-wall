@@ -19,7 +19,7 @@ ocf-softwarecat-wall/
 │   ├── cards/*.webp        六張角色卡圖（五位成員＋封閉怪獸，1114×1412 原圖縮為寬 600）
 │   ├── cutouts/*.webp      五位成員＋封閉怪獸的去背卡圖（tools/cutout-cards.py 產生）
 │   ├── boss/*.webp         大戰用的封閉怪獸：拆掉裝甲的身體＋三塊鎖頭裝甲（tools/boss-locks.py 產生）
-│   ├── props/*.webp        自拍道具（tools/make-props.py 繪製：肉、拖鞋、核心運動寶典、教堂與市集、海底纜線、USB）；star.webp 是大戰用的彩色星星
+│   ├── props/*.webp        自拍道具（tools/make-props.py 繪製：肉、拖鞋、核心運動寶典、教堂與市集、海底纜線、USB）、future-star.webp（未來之星，開源隊長的裝備與大絕招）；star.webp 是 PSD 裡原本的星星，已不再使用
 │   ├── selfies/*.webp      五位角色的固定自拍圖（網站已改用下方的動態構圖，保留給社群分享用）
 │   ├── monster.svg         首頁橫幅的封閉怪獸（大戰動畫改用角色卡 06）
 │   ├── favicon.png / icon-180.png  分頁與手機主畫面圖示（開源隊長的臉）
@@ -28,11 +28,12 @@ ocf-softwarecat-wall/
 ├── source/cards/*.webp     六張角色卡原圖（1114×1412），去背工具的輸入
 ├── .nojekyll               讓 GitHub Pages 直接提供檔案，不經過 Jekyll
 └── tools/                  素材產生工具（網站執行時用不到）
-    ├── export-psd.py       從 PSD 匯出角色原圖、自拍照與彩色星星
+    ├── export-psd.py       從 PSD 匯出角色原圖、自拍照與未來之星
     ├── export-assets.js    匯出怪獸等場景 SVG
     ├── cutout-cards.py     角色卡去背：python3 tools/cutout-cards.py source/cards
     ├── boss-locks.py       拆出封閉怪獸的鎖頭裝甲（需要 opencv-python）
     ├── make-props.py       繪製自拍道具
+    ├── captain-card.py     把未來之星放進開源隊長角色卡的拳頭裡（輸出 assets/cards/captain.webp，先跑 make-props.py）
     ├── test-moderation.js  髒話與網址規則測試
     ├── sync-gs.js          把規則同步進 Code.gs
     └── build-single.js     打包成單一 HTML（Claude 預覽用，輸出到 dist/）
@@ -76,7 +77,7 @@ python3 tools/export-psd.py ~/Downloads/2026年尾募款主視覺-電腦版募�
 
 選角卡、自拍動畫和印出來的拍立得照片、打字機旁的角色和大戰動畫都用新的角色卡圖（除了選角卡，其他都用去背版）；只有首頁橫幅的戰隊合照維持 PSD 原圖。
 
-大戰動畫的封閉怪獸也用角色卡 06：身上三塊鎖頭裝甲拆成獨立圖層，人權鍵盤手丟出一串字母鍵帽打中後裝甲會掉下來；最後開源隊長丟出首頁橫幅裡那顆彩色星星（`assets/props/star.webp`）當大絕招。換了魔王卡圖就依序重跑 `tools/cutout-cards.py` 和 `tools/boss-locks.py`（需要 opencv-python），再把印出的裝甲位置填進 `js/battle.js` 的 `LOCKS`。
+大戰動畫的封閉怪獸也用角色卡 06：身上三塊鎖頭裝甲拆成獨立圖層，人權鍵盤手丟出一串字母鍵帽打中後裝甲會掉下來；最後開源隊長丟出未來之星（`assets/props/future-star.webp`，比照首頁橫幅那顆七彩星星重畫的完整五角星）當大絕招。換了魔王卡圖就依序重跑 `tools/cutout-cards.py` 和 `tools/boss-locks.py`（需要 opencv-python），再把印出的裝甲位置填進 `js/battle.js` 的 `LOCKS`。
 
 自拍動畫（鏡頭推近、甩頭、眼神閃光）用的是去背後的角色卡圖，臉和眼睛的位置寫在 `js/art.js` 每位角色的 `cut` 欄位。換了卡圖就重新去背：
 
@@ -102,10 +103,10 @@ python3 tools/cutout-cards.py source/cards
 
 | 角色 | PSD 圖層 | 制服色 | 裝備 | 胸章字 | 任務 |
 |---|---|---|---|---|---|
-| 網路自由貓 | 宣導者 | 藍 | 擴音器、寫字板 | 自 | 讓網路言論自由不受監控 |
-| 數位安全貓 | 圖層 83（灰貓） | 粉紅 | 鎖頭盾牌、鍵盤 | 安 | 守住資訊安全、保護個人隱私 |
-| 開源隊長 | 支持者 | 紅 | 閃亮星星、墨鏡 | 源 | 讓技術自由開放，能被使用、研究和改進 |
-| 人權鍵盤手 | 新群組（章魚） | 綠 | 筆電、書 | 鍵 | 守護數位人權，保障民眾權利 |
+| 網路自由貓 | 宣導者 | 藍 | 自由宣言擴大機、寫字板 | 自 | 讓網路言論自由不受監控 |
+| 數位安全貓 | 圖層 83（灰貓） | 粉紅 | 數位防禦盾、鍵盤 | 安 | 守住資訊安全、保護個人隱私 |
+| 開源隊長 | 支持者 | 紅 | 未來之星、墨鏡 | 源 | 讓技術自由開放，能被使用、研究和改進 |
+| 人權鍵盤手 | 新群組（章魚） | 綠 | 數位人權鍵盤 | 鍵 | 守護數位人權，保障民眾權利 |
 | 國際連線貓 | 連動者 | 橘 | 小地球 | 際 | 讓臺灣與世界交換經驗，讓我們做的事情在全球發光 |
 
 除了顏色，每位角色還有各自的裝備與造型可以辨識；作戰牆的每張拍立得也會顯示胸章字。
@@ -243,7 +244,7 @@ npx serve .
 
 - 大戰動畫約 17.5 秒，GSAP Timeline 分成 `alarm`、`freedom`、`security`、`keyboard`、`global`、`finale`、`defeat`、`victory` 八個 label，只動 transform 與 opacity。
 - 五位成員輪番上場：進場後馬上出招並留在場上，最後才是開源隊長。對白框由 `battle.js` 依說話者位置擺放，尾巴指向說話的角色。
-- 開源隊長的大絕招會集氣：作戰牆上最新的 24 則已核准留言化成紙條飛進彩色星星（純文字顯示），計數跳到已核准總數後丟向怪獸。
+- 開源隊長的大絕招會集氣：作戰牆上最新的 24 則已核准留言化成紙條飛進未來之星（純文字顯示），計數跳到已核准總數後丟向怪獸。
 - 支援暫停、重播、關閉（含 Esc），沒有任何聲音。
 - `prefers-reduced-motion` 或 GSAP 載入失敗時，改顯示四格靜態分鏡並直接顯示勝利畫面。
 - 選角、拍立得列印、飄上牆只用原生 Web Animations API，沒有 GSAP 也能完整投稿。

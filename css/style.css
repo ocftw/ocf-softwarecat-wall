@@ -233,9 +233,9 @@ a { color: var(--light); }
   position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%;
   object-fit: cover; transform-origin: 50% 60%; transition: transform .25s cubic-bezier(.3,1.4,.5,1); animation: none; filter: none;
 }
-.fc-select { position: absolute; z-index: 3; right: 10px; bottom: 34px; transform: rotate(-8deg) scale(.6); transform-origin: 100% 100%; opacity: 0;
-  font-family: var(--f-display); font-weight: 700; font-size: 24px; color: var(--navy); background: var(--light); border: 3px solid var(--ink);
-  padding: 2px 12px; border-radius: 6px; box-shadow: 3px 3px 0 var(--ink); transition: opacity .2s, transform .25s cubic-bezier(.3,1.6,.5,1); }
+.fc-select { position: absolute; z-index: 3; left: 6px; right: 6px; bottom: 22px; transform: rotate(-3deg) scale(.6); transform-origin: 50% 100%; opacity: 0;
+  font-family: var(--f-display); font-weight: 700; font-size: 13px; line-height: 1.35; color: var(--navy); background: var(--light); border: 3px solid var(--ink);
+  padding: 4px 8px; border-radius: 8px; box-shadow: 3px 3px 0 var(--ink); transition: opacity .2s, transform .25s cubic-bezier(.3,1.6,.5,1); }
 .fc-name {
   position: relative; z-index: 4; align-self: flex-start; margin: -22px 0 0 -8px; padding: 6px 18px 6px 16px;
   background: var(--purple); color: var(--white); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
@@ -250,6 +250,7 @@ a { color: var(--light); }
 .fc-pips i { height: 9px; background: rgba(215,220,240,.18); transform: skewX(-20deg); }
 .fc-pips i.on { background: var(--cc); box-shadow: inset 0 -3px 0 rgba(15,25,35,.25); }
 .cat-card .card-gear { color: var(--muted); font-weight: 400; }
+.card-gear-desc { margin: -2px 0 0; font-size: 13px; line-height: 1.5; color: var(--light); opacity: .85; }
 .cat-card .card-mission { color: var(--white); font-weight: 400; }
 .cat-card .card-cta { color: var(--light); }
 /* 滑過、鍵盤聚焦、手機聚焦：選取框亮起、畫像推近、出現「選我！」 */
@@ -258,7 +259,7 @@ a { color: var(--light); }
 .cat-card:hover, .cat-card:focus-visible, .cat-card.is-focused { transform: translateY(-8px); box-shadow: 8px 12px 0 var(--ink); }
 .cat-card:hover::after, .cat-card:focus-visible::after, .cat-card.is-focused::after { opacity: 1; animation: selpulse 1s ease-in-out infinite; }
 .cat-card:hover .fc-portrait, .cat-card:focus-visible .fc-portrait, .cat-card.is-focused .fc-portrait { transform: scale(1.06); animation: none; filter: none; }
-.cat-card:hover .fc-select, .cat-card:focus-visible .fc-select, .cat-card.is-focused .fc-select { opacity: 1; transform: rotate(-8deg) scale(1); }
+.cat-card:hover .fc-select, .cat-card:focus-visible .fc-select, .cat-card.is-focused .fc-select { opacity: 1; transform: rotate(-3deg) scale(1); }
 /* 第六張：封閉怪獸（不可選） */
 .cat-card.is-boss { cursor: default; border-color: var(--ink); }
 .cat-card.is-boss .fc-name { background: #CE0058; }
@@ -654,7 +655,8 @@ a { color: var(--light); }
   .topnav { gap: 6px; flex-wrap: nowrap; }
   .chip { padding: 4px 10px; white-space: nowrap; }
   .fc-stat, .fc-name { font-size: 16px; }
-  .card-gear, .card-cta, .card-mission, .public-note, .pending-note, .print-review, .foot, .proto, .paper-sign, .counter, .dlg-meta { font-size: 16px; }
+  .fc-select { font-size: 15px; bottom: 30px; left: 10px; right: 10px; }
+  .card-gear, .card-gear-desc, .card-cta, .card-mission, .public-note, .pending-note, .print-review, .foot, .proto, .paper-sign, .counter, .dlg-meta { font-size: 16px; }
   .hero-in { grid-template-columns: minmax(0, 1fr); padding-block: 26px 10px; }
   .hero-stage { min-height: 0; }
   .hero-monster { width: min(66vw, 280px); justify-self: center; margin-bottom: 30%; }

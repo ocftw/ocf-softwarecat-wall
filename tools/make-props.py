@@ -175,7 +175,7 @@ def cathedral_book():
     return book((122, 40, 72, 255), (92, 26, 52, 255), cover).done(6)
 
 
-# 5. 鈦合金裝甲的海底纜線：一段鎧裝纜線＋橫切面
+# 5. 奈米合金裝甲的海底纜線：一段鎧裝纜線＋橫切面
 def cable():
     p = Pen(420, 300)
     steel, hi, dark = (142, 154, 168, 255), (205, 214, 224, 255), (94, 107, 120, 255)
@@ -217,6 +217,65 @@ def usb():
     return p.done(-18)
 
 
+# 7. 未來之星：開源隊長的裝備與大絕招（完整五角星，比照首頁橫幅那顆七彩星星）
+def future_star(size=520):
+    import math
+    import numpy as np
+    from PIL import ImageFilter, ImageChops
+    W = size * SS
+    cx, cy = W / 2, W * 0.53
+    R, r = W * 0.44, W * 0.215
+    pts_ = []
+    for i in range(10):
+        a = -math.pi / 2 + i * math.pi / 5
+        rad = R if i % 2 == 0 else r
+        pts_.append((cx + rad * math.cos(a), cy + rad * math.sin(a)))
+    # 星形遮罩，模糊後再切一刀，讓尖角變圓潤
+    m = Image.new("L", (W, W), 0)
+    ImageDraw.Draw(m).polygon(pts_, fill=255)
+    m = m.filter(ImageFilter.GaussianBlur(W * 0.035)).point(lambda v: 255 if v > 150 else 0)
+    m = m.filter(ImageFilter.GaussianBlur(SS))
+    # 外框：遮罩往外擴
+    lw = int(W * 0.03)
+    outline = m.filter(ImageFilter.MaxFilter(lw * 2 + 1))
+    # 七彩填色：淡紫白底＋粉紅、青色、淡藍色塊，柔和暈開
+    fill = Image.new("RGBA", (W, W), (236, 226, 250, 255))
+    blobs = [((0.68, 0.42, 0.24), (255, 110, 190)), ((0.30, 0.42, 0.20), (120, 235, 245)),
+             ((0.50, 0.72, 0.22), (255, 150, 210)), ((0.28, 0.80, 0.16), (130, 200, 255)),
+             ((0.74, 0.78, 0.14), (110, 230, 240)), ((0.52, 0.22, 0.12), (255, 255, 255))]
+    for (bx, by, br), col in blobs:
+        layer = Image.new("RGBA", (W, W), col + (0,))
+        a = Image.new("L", (W, W), 0)
+        ImageDraw.Draw(a).ellipse([W * (bx - br), W * (by - br), W * (bx + br), W * (by + br)], fill=210)
+        layer.putalpha(a.filter(ImageFilter.GaussianBlur(W * 0.06)))
+        fill.alpha_composite(layer)
+    # 光澤：左上一道亮光、右側小亮點
+    gl = Image.new("RGBA", (W, W), (255, 255, 255, 0))
+    g = Image.new("L", (W, W), 0)
+    gd = ImageDraw.Draw(g)
+    gd.ellipse([W * 0.20, W * 0.36, W * 0.36, W * 0.44], fill=230)
+    gd.ellipse([W * 0.47, W * 0.17, W * 0.55, W * 0.26], fill=240)
+    gd.ellipse([W * 0.76, W * 0.40, W * 0.84, W * 0.45], fill=220)
+    gl.putalpha(g.filter(ImageFilter.GaussianBlur(W * 0.012)))
+    fill.alpha_composite(gl)
+    # 內側陰影：沿著下緣暗一點，增加立體感
+    sh = ImageChops.subtract(m, m.transform(m.size, Image.AFFINE, (1, 0, 0, 0, 1, -W * 0.03)))
+    shade = Image.new("RGBA", (W, W), (150, 90, 200, 0))
+    shade.putalpha(sh.filter(ImageFilter.GaussianBlur(W * 0.01)).point(lambda v: int(v * 0.45)))
+    fill.alpha_composite(shade)
+    out = Image.new("RGBA", (W, W), (0, 0, 0, 0))
+    out.paste(Image.new("RGBA", (W, W), INK), (0, 0), outline)
+    fill.putalpha(m)
+    out.alpha_composite(fill)
+    # 閃光小線條
+    d = ImageDraw.Draw(out)
+    for (x0, y0, x1, y1), col in [((0.13, 0.20, 0.20, 0.25), (255, 110, 190)), ((0.10, 0.28, 0.18, 0.30), (120, 235, 245)),
+                                  ((0.80, 0.12, 0.86, 0.06), (120, 235, 245)), ((0.86, 0.20, 0.93, 0.16), (255, 110, 190))]:
+        d.line([(W * x0, W * y0), (W * x1, W * y1)], fill=col + (255,), width=int(W * 0.018))
+    out = out.resize((size, size), Image.LANCZOS)
+    return out.crop(out.getchannel("A").point(lambda v: 255 if v > 6 else 0).getbbox())
+
+
 if __name__ == "__main__":
     os.makedirs(out, exist_ok=True)
     save("meat", meat())
@@ -225,3 +284,4 @@ if __name__ == "__main__":
     save("cathedral-book", cathedral_book())
     save("cable", cable())
     save("usb", usb())
+    save("future-star", future_star(), max_side=480)

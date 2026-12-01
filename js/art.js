@@ -18,29 +18,33 @@
 
   // color：制服主色（取自 PSD），ink：胸章字顏色
   // cut：自拍動畫用的去背角色卡圖（assets/cutouts，tools/cutout-cards.py 產生），face／eye 同下方定義但以去背圖為準
+  // gearDesc：裝備說明（選填），顯示在角色卡「裝備：」下方
   // selfieLine：寫留言時角色站在打字機旁說的話
   // face：臉部橢圓 [中心 x, 中心 y, 半徑 x, 半徑 y]，eye：眼神閃光位置；皆為原圖寬高的比例，自拍特效用
   var CATS = [
     {
-      id: 'freedom', name: '網路自由貓', badge: '自', gearName: '擴音器',
+      id: 'freedom', name: '網路自由貓', badge: '自', gearName: '自由宣言擴大機',
+      gearDesc: '能將熱愛網路言論自由與不被監控的心情轉換成巨大能量的音波擴大機。',
       color: '#4fb0e6', ink: '#0F1923', w: 383, h: 322,
       face: [0.56, 0.25, 0.2, 0.2], eye: [0.61, 0.24],
       cut: { w: 715, h: 900, face: [0.59,0.21,0.29,0.15], eye: [0.66,0.16] },
       mission: '讓網路言論自由不受監控。',
       selfieLine: '我的任務是讓網路言論自由不受監控！',
-      alt: '藍色制服的網路自由貓，瞇眼大笑，舉著擴音器喊話'
+      alt: '藍色制服的網路自由貓，瞇眼大笑，舉著自由宣言擴大機喊話'
     },
     {
-      id: 'security', name: '數位安全貓', badge: '安', gearName: '鎖頭盾牌',
+      id: 'security', name: '數位安全貓', badge: '安', gearName: '數位防禦盾',
+      gearDesc: '拜讀 OCF 製作的 CSO 數位安全防禦手冊之後心領神會而自製的數位防禦能量盾，能抵擋各種網路攻擊與詐騙。',
       color: '#e597bf', ink: '#0F1923', w: 570, h: 403,
       face: [0.36, 0.30, 0.16, 0.21], eye: [0.38, 0.29],
       cut: { w: 690, h: 900, face: [0.47,0.23,0.36,0.15], eye: [0.64,0.2] },
       mission: '守住資訊安全、保護個人隱私。',
       selfieLine: '我的任務是守住資訊安全、保護個人隱私！',
-      alt: '粉紅色制服的灰色數位安全貓，眼神銳利，握拳擋著青色的鎖頭盾牌'
+      alt: '粉紅色制服的灰色數位安全貓，眼神銳利，握拳擋著青色的數位防禦盾'
     },
     {
-      id: 'captain', name: '開源隊長', badge: '源', gearName: '閃亮星星',
+      id: 'captain', name: '開源隊長', badge: '源', gearName: '未來之星',
+      gearDesc: '搜集大家的留言集氣而成的能量，匯聚成閃耀的七彩之星，象徵美好的未來能量無限。',
       color: '#e2363d', ink: '#ffffff', w: 404, h: 790,
       face: [0.45, 0.50, 0.38, 0.12], eye: [0.36, 0.50],
       cut: { w: 680, h: 900, face: [0.55,0.22,0.36,0.15], eye: [0.63,0.165] },
@@ -49,7 +53,8 @@
       alt: '紅色制服、戴墨鏡的開源隊長，一手握拳舉高，一手叉腰'
     },
     {
-      id: 'keyboard', name: '人權鍵盤手', badge: '鍵', gearName: '筆電與書',
+      id: 'keyboard', name: '人權鍵盤手', badge: '鍵', gearName: '數位人權鍵盤',
+      gearDesc: '這個鍵盤能以每分鐘 400 字的速度快速輸入，面對各種網路霸凌與數位暴力皆能快速反擊。',
       color: '#2e9a4a', ink: '#ffffff', w: 570, h: 661,
       face: [0.45, 0.13, 0.15, 0.14], eye: [0.48, 0.105],
       cut: { w: 780, h: 900, face: [0.47,0.16,0.28,0.16], eye: [0.62,0.18] },
@@ -59,6 +64,7 @@
     },
     {
       id: 'global', name: '國際連線貓', badge: '際', gearName: '小地球',
+      gearDesc: '和未來之星相輔相成的裝備，能在運用留言集氣的能量之前，先吸收國際趨勢，確保來自各地的能量被使用在正確的地方。',
       color: '#f2a12e', ink: '#0F1923', w: 392, h: 389,
       face: [0.40, 0.28, 0.28, 0.21], eye: [0.48, 0.22],
       cut: { w: 731, h: 900, face: [0.375,0.21,0.3,0.16], eye: [0.57,0.185] },
@@ -73,7 +79,7 @@
     { id: 'slippers', name: 'RMS 的臺灣特色拖鞋', w: 357, h: 360 },
     { id: 'kernel-book', name: 'Linus 的核心運動寶典', w: 303, h: 360 },
     { id: 'cathedral-book', name: 'Raymond 的教堂與市集書籍', w: 309, h: 360 },
-    { id: 'cable', name: '鈦合金裝甲的海底纜線', w: 355, h: 225 },
+    { id: 'cable', name: '奈米合金裝甲的海底纜線', w: 355, h: 225 },
     { id: 'usb', name: '切斷監控審查的 USB', w: 223, h: 360 }
   ];
   var PROP_MAP = {};
@@ -97,7 +103,7 @@
   var STAT_NAMES = ['HP', 'MP', 'ATK', 'DEF', 'SPD'];
   var STAT_LABELS = { HP: '生命', MP: '魔力', ATK: '攻擊', DEF: '防禦', SPD: '速度' };
   var STATS = {
-    freedom: [3, 4, 5, 2, 4],   // 擴音器喊話：攻擊型
+    freedom: [3, 4, 5, 2, 4],   // 自由宣言擴大機喊話：攻擊型
     security: [5, 2, 2, 5, 2],  // 盾牌：坦克
     captain: [4, 3, 4, 4, 3],   // 隊長：攻守平均
     keyboard: [3, 5, 3, 3, 3],  // 鍵盤指令：法師

@@ -101,7 +101,7 @@ def make_selfie(cid, char):
 
 
 # 從角色原圖切出道具（座標是裁切後角色圖的像素）。
-# 自拍道具已改用 tools/make-props.py 繪製；這裡只剩大戰動畫開源隊長丟出的彩色星星。
+# 自拍道具已改用 tools/make-props.py 繪製；這裡只剩大戰動畫開源隊長丟出的未來之星（彩色星星）。
 # box = 裁切範圍 (左, 上, 右, 下)；mask = 額外遮罩，用來去掉旁邊的手或身體
 OUT_PROP = os.path.join(ROOT, "assets", "props")
 PROPS = {

@@ -282,12 +282,12 @@
       b.setAttribute('role', 'listitem');
       b.dataset.cat = c.id;
       b.style.setProperty('--cc', 'var(--c-' + c.id + ')'); b.style.setProperty('--bi', c.ink);
-      b.setAttribute('aria-label', '選擇' + c.name + '。裝備：' + c.gearName + '。任務：' + c.mission +
+      b.setAttribute('aria-label', '選擇' + c.name + '。裝備：' + c.gearName + '。' + (c.gearDesc ? c.gearDesc : '') + '任務：' + c.mission +
         '能力值：' + ART.STAT_NAMES.map(function (n, k) { return ART.STAT_LABELS[n] + ' ' + ((ART.STATS[c.id] || [])[k] || 0); }).join('、') + '（滿分 5）。');
       // 格鬥遊戲風格選角卡：角色卡圖、斜切名牌、能力值
       var art = el('div', 'card-art');
       var pic = new Image(); pic.src = ART.portraitSrc(c.id); pic.alt = ''; pic.className = 'cat-art fc-portrait'; pic.decoding = 'async'; pic.draggable = false;
-      var sel = el('span', 'fc-select', '選我！'); sel.setAttribute('aria-hidden', 'true');
+      var sel = el('span', 'fc-select', c.selfieLine); sel.setAttribute('aria-hidden', 'true'); // 滑過時角色喊出自己的任務
       art.appendChild(pic); art.appendChild(sel);
       var nm = el('span', 'card-name fc-name');
       nm.appendChild(el('span', null, c.name));
@@ -306,8 +306,8 @@
       });
       meta.appendChild(stats);
       meta.appendChild(el('span', 'card-gear', '裝備：' + c.gearName));
-      meta.appendChild(el('p', 'card-mission', '任務：' + c.mission));
-      meta.appendChild(el('span', 'card-cta', '選我送出支持 →'));
+      if (c.gearDesc) meta.appendChild(el('p', 'card-gear-desc', c.gearDesc));
+      meta.appendChild(el('span', 'card-cta', '送出支持 →'));
       b.appendChild(art); b.appendChild(nm); b.appendChild(meta);
       b.addEventListener('click', function () { pickCat(c.id, b); });
       wrap.appendChild(b);
@@ -846,10 +846,14 @@
   function cssEsc(s) { return window.CSS && CSS.escape ? CSS.escape(s) : String(s).replace(/["\\]/g, '\\$&'); }
 
   /* ---------- 第五幕：作戰牆 ---------- */
+  var refreshSeq = 0;
   function refresh(opts) {
     opts = opts || {};
     $('#load-error').hidden = true;
+    // 每次讀取編號；較早送出的請求晚回來時直接丟掉（例如原型控制切換示範筆數時，正式清單才剛回來）
+    var seq = ++refreshSeq;
     return Api.list().then(function (list) {
+      if (seq !== refreshSeq) return;
       state.approved = list;
       // 已核准的自己的留言就不必再顯示為審核中
       var ids = {}; list.forEach(function (m) { ids[m.id] = 1; });
@@ -858,6 +862,7 @@
       if (state.mine.length !== before) Store.set(K_MINE, state.mine);
       renderWall();
     }).catch(function (err) {
+      if (seq !== refreshSeq) return;
       if (window.console) console.warn('[catwall] load failed:', err && err.message);
       var le = $('#load-error'); le.textContent = '暫時讀不到作戰牆的最新留言，畫面先顯示目前已載入的內容。稍後重新整理頁面再試一次。'; le.hidden = false;
       renderWall();

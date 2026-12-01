@@ -16,11 +16,11 @@
   // 對白：每句都放在說話的角色旁邊（對話框的尾巴指向說話者）
   var CAPTIONS = {
     alarm: '封閉怪獸：哇哈哈！這座城市的網路，統統歸我監控！',
-    freedom: '網路自由貓：擴音器衝擊波，讓訊息穿透封鎖！',
+    freedom: '網路自由貓：自由宣言擴大機衝擊波，讓訊息穿透封鎖！',
     security: '數位安全貓：盾牌展開，擋下監控光線！',
     keyboard: '人權鍵盤手：字母連發，打掉鎖頭裝甲！',
     global: '國際連線貓：世界各地的支援訊號正在集結！',
-    finale: '開源隊長：集結大家的留言，大絕招——閃亮彩虹星！',
+    finale: '開源隊長：集結大家的留言，大絕招——未來之星！',
     defeat: '封閉怪獸：可惡……我還會再回來的！'
   };
   // 集氣時沒有真實留言可用（例如示範模式資料不足）就用這些
@@ -76,11 +76,11 @@
         '<div class="fx fx-shield"></div>' +
         LETTERS.map(function (ch) { return '<span class="fx fx-letter" aria-hidden="true">' + letterHTML(ch) + '</span>'; }).join('') +
         signals +
-        // 開源隊長的大絕招：首頁橫幅裡那顆彩色星星（拖著三道殘影）
-        '<img class="fx fx-star fx-star-trail" src="' + ART.propSrc('star') + '" alt="" aria-hidden="true">' +
-        '<img class="fx fx-star fx-star-trail" src="' + ART.propSrc('star') + '" alt="" aria-hidden="true">' +
-        '<img class="fx fx-star fx-star-trail" src="' + ART.propSrc('star') + '" alt="" aria-hidden="true">' +
-        '<img class="fx fx-star" src="' + ART.propSrc('star') + '" alt="" aria-hidden="true">' +
+        // 開源隊長的大絕招：未來之星（首頁橫幅裡那顆彩色星星，拖著三道殘影）
+        '<img class="fx fx-star fx-star-trail" src="' + ART.propSrc('future-star') + '" alt="" aria-hidden="true">' +
+        '<img class="fx fx-star fx-star-trail" src="' + ART.propSrc('future-star') + '" alt="" aria-hidden="true">' +
+        '<img class="fx fx-star fx-star-trail" src="' + ART.propSrc('future-star') + '" alt="" aria-hidden="true">' +
+        '<img class="fx fx-star" src="' + ART.propSrc('future-star') + '" alt="" aria-hidden="true">' +
         '<p class="fx fx-charge" aria-hidden="true">集氣 <b>0</b></p>' +
         '<div class="fx fx-poof"></div>' +
         '<div class="fx fx-flash"></div>' +
@@ -101,7 +101,7 @@
       ['封閉怪獸逼近城市，警報響起。', bossHTML()],
       ['軟體貓輪番上場：自由貓喊話、安全貓舉盾。', c('freedom') + c('security')],
       ['鍵盤手丟出一堆字母打掉鎖頭裝甲，連線貓召集世界的支援。', c('keyboard') + c('global')],
-      ['開源隊長集結大家的留言集氣，丟出彩色星星大絕招，怪獸縮小逃走。', c('captain')]
+      ['開源隊長集結大家的留言集氣，丟出未來之星大絕招，怪獸縮小逃走。', c('captain')]
     ];
     return '<div class="b-story">' + panels.map(function (p, i) {
       return '<figure><div class="panel-art">' + p[1] + '</div><figcaption>' + (i + 1) + '．' + p[0] + '</figcaption></figure>';
@@ -248,7 +248,7 @@
         { opacity: 1, x: 0, y: 0, rotation: 0, scale: 1, duration: 0.6, ease: 'back.out(1.6)', immediateRender: false }, at);
     };
 
-    // 2. 網路自由貓：擴音器衝擊波
+    // 2. 網路自由貓：自由宣言擴大機衝擊波
     t.addLabel('freedom', 2.4);
     enter('freedom', 'freedom');
     capIn('freedom', 'freedom+=0.45');
@@ -304,7 +304,7 @@
       t.to(s, { opacity: 0, duration: 0.1 }, 'global+=' + (1.4 + 0.05 * i));
     });
 
-    // 6. 開源隊長最後登場：集結所有留言集氣，丟出彩色星星
+    // 6. 開源隊長最後登場：集結所有留言集氣，丟出未來之星
     t.addLabel('finale', 11.0);
     enter('captain', 'finale');
     capIn('finale', 'finale+=0.45');
