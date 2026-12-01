@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 內容安全政策：只允許載入本站檔案、Google Fonts、cdnjs 的 GSAP，以及 Google Apps Script 留言端點 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- HEAD START -->
+<title>軟體貓戰隊｜OCF 支持留言板</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="選一位軟體貓，寫下你對開放文化基金會 OCF 的支持，拍一張拍立得掛上作戰牆。集滿 50 張解鎖軟體貓大戰怪獸。">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<meta name="theme-color" content="#0F1923">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+Hei+HK:wght@300;400;500;700&family=Roboto+Slab:wght@300;400;500;700&family=Roboto:wght@300;400;500&display=swap">
+<!-- HEAD END -->
+<link rel="stylesheet" href="css/style.css?v=45">
+</head>
+<body>
+<!-- BODY START -->
+<a class="skip" href="#main">跳到主要內容</a>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <button type="button" class="brand" data-go="select" aria-label="軟體貓戰隊，回到選角">
+      <span class="brand-name">軟體貓戰隊<span class="cursor" aria-hidden="true">_</span></span>
+    </button>
+    <nav class="topnav" aria-label="主要導覽">
+      <button type="button" class="chip" data-go="select">寫留言</button>
+      <button type="button" class="chip" data-go="wall">作戰牆 <span class="chip-count" id="nav-count">0</span></button>
+      <button type="button" class="chip chip-sound" id="sound-toggle" aria-pressed="false" title="打字與快門音效">
+        <span class="sound-off">音效關</span><span class="sound-on">音效開</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- 第一幕：選擇軟體貓 -->
+  <section class="scene scene-select" id="scene-select" aria-labelledby="select-title">
+    <div class="hero">
+      <div class="hero-bg" aria-hidden="true">
+        <div class="hero-echo" id="hero-echo"></div>
+        <div class="hero-uplift" id="hero-uplift"></div>
+      </div>
+      <div class="hero-in">
+        <div class="hero-copy">
+          <p class="kicker">開放文化基金會 OCF 支持留言板</p>
+          <h1 id="select-title" class="title-xl" tabindex="-1">選一位軟體貓，<br>替你送出支持<span class="cursor" aria-hidden="true">_</span></h1>
+          <p class="lede">五位隊員正在等待訊息。你寫下的一句話，會成為作戰牆上的一張拍立得。</p>
+          <p class="hero-progress"><span class="hp-num" id="hero-count">0</span><span class="hp-goal">／50</span> 位夥伴已加入戰隊</p>
+        </div>
+        <div class="hero-stage" aria-hidden="true">
+          <div class="hero-monster" id="hero-monster"></div>
+          <div class="hero-vs">VS</div>
+          <div class="hero-team" id="hero-team"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cards-wrap">
+      <h2 class="section-label">戰隊成員</h2>
+      <div class="cards" id="cards" role="list"></div>
+      <div class="card-dots" id="card-dots" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- 第二幕：打字機留言 -->
+  <section class="scene scene-write" id="scene-write" aria-labelledby="write-title" hidden>
+    <div class="write-in">
+      <div class="desk">
+        <div class="desk-stage">
+          <div class="standby" id="standby"></div>
+          <div class="tw">
+            <div class="paper-slot">
+              <div class="paper" id="paper" aria-hidden="true">
+                <div class="paper-head">TO：OCF 開放文化基金會</div>
+                <p class="paper-text" id="paper-text"><span class="paper-placeholder">你的支持會一個字一個字打在這裡……</span></p>
+                <div class="paper-sign" id="paper-sign">— 匿名夥伴</div>
+              </div>
+            </div>
+            <div class="tw-body" id="tw-body"></div>
+          </div>
+        </div>
+        <p class="standby-line" id="standby-line"></p>
+      </div>
+
+      <form class="note-form" id="note-form" novalidate>
+        <button type="button" class="back-link" data-go="select">← 換一位軟體貓</button>
+        <h1 id="write-title" class="title-lg" tabindex="-1">寫下你對 OCF 的支持</h1>
+        <p class="hint">捐款、參加活動、分享資訊、提供專業或持續關心，都是支持。</p>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="f-message">支持留言 <span class="req">必填</span></label>
+            <span class="counter" id="c-message" aria-live="polite">0／120</span>
+          </div>
+          <textarea id="f-message" name="message" rows="4" maxlength="120" required aria-describedby="c-message public-note" placeholder="例如：謝謝 OCF 讓開源與數位人權被更多人看見！"></textarea>
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="f-name">顯示名稱或暱稱</label>
+            <span class="counter" id="c-name">0／24</span>
+          </div>
+          <input id="f-name" name="display_name" type="text" maxlength="24" autocomplete="nickname" placeholder="想被怎麼稱呼？">
+        </div>
+
+        <label class="check" for="f-anon">
+          <input id="f-anon" name="anonymous" type="checkbox">
+          <span class="check-box" aria-hidden="true"></span>
+          <span>匿名顯示（作戰牆上會寫「匿名夥伴」）</span>
+        </label>
+
+        <fieldset class="prop-pick">
+          <legend>自拍要舉什麼道具？<span class="opt">選填</span></legend>
+          <p class="prop-hint">挑一個開源圈的梗道具，會出現在你的拍立得上。每張照片的構圖、濾鏡和貼紙也會略有不同。</p>
+          <div class="prop-list" id="prop-list"></div>
+        </fieldset>
+
+        <!-- 垃圾留言陷阱：一般人看不到也不會填 -->
+        <div class="hp" aria-hidden="true">
+          <label for="f-website">網站</label>
+          <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+
+        <p class="public-note" id="public-note">
+          <strong>這是公開留言。</strong>留言與顯示名稱經工作人員審核後，會公開在作戰牆上。請不要寫下電話、email、地址等個人資料，也不能貼網址或使用髒話。
+        </p>
+
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+
+        <button type="button" class="btn btn-primary btn-big" id="submit-btn">送出支持，拍張自拍</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 第五幕：作戰牆 -->
+  <section class="scene scene-wall" id="scene-wall" aria-labelledby="wall-title" hidden>
+    <div class="wall-in">
+      <div class="wall-head">
+        <div class="wall-head-copy">
+          <h1 id="wall-title" class="title-lg" tabindex="-1">已有 <span class="num" id="wall-count">0</span>／50 位夥伴加入戰隊</h1>
+          <p class="wall-sub" id="wall-sub"></p>
+        </div>
+        <div class="wall-actions">
+          <button type="button" class="btn btn-battle" id="battle-btn" disabled>
+            <span class="lock-ico" aria-hidden="true"></span><span id="battle-btn-text">播放大戰動畫</span>
+          </button>
+          <button type="button" class="btn btn-ghost" data-go="select">再寫一張</button>
+        </div>
+      </div>
+      <div class="meter" id="meter" role="progressbar" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0" aria-label="已核准留言進度">
+        <div class="meter-fill" id="meter-fill"></div>
+        <div class="meter-pending" id="meter-pending"></div>
+        <div class="meter-ticks" aria-hidden="true"></div>
+      </div>
+      <p class="pending-note" id="pending-note" hidden></p>
+
+
+      <div class="board" id="board">
+        <div class="board-grid" id="board-grid"></div>
+        <div class="board-empty" id="board-empty" hidden>
+          <p>作戰牆還空著。<br>寫下第一句支持，讓第一張拍立得掛上來。</p>
+          <button type="button" class="btn btn-primary" data-go="select">成為第一張拍立得</button>
+        </div>
+      </div>
+      <p class="load-error" id="load-error" role="status" hidden></p>
+    </div>
+  </section>
+
+  <aside class="proto" id="proto" hidden aria-label="原型測試控制">
+    <p class="proto-title">原型測試（正式上線會隱藏）</p>
+    <div class="proto-row">
+      <span>已核准留言：</span>
+      <button type="button" class="proto-btn" data-demo="0">0</button>
+      <button type="button" class="proto-btn" data-demo="12">12</button>
+      <button type="button" class="proto-btn" data-demo="49">49</button>
+      <button type="button" class="proto-btn" data-demo="50">50</button>
+      <button type="button" class="proto-btn" data-demo="63">63</button>
+    </div>
+    <div class="proto-row">
+      <label><input type="checkbox" id="proto-fail"> 模擬投稿失敗</label>
+      <label><input type="checkbox" id="proto-nocool"> 略過冷卻時間</label>
+      <button type="button" class="proto-btn" id="proto-clear">清除我的本機留言</button>
+    </div>
+  </aside>
+</main>
+
+<footer class="foot">
+  <p>軟體貓戰隊是 <a href="https://ocf.tw/" target="_blank" rel="noopener">開放文化基金會 OCF</a> 的支持留言活動。所有留言經審核後公開。</p>
+</footer>
+
+<!-- 第三幕：列印拍立得 -->
+<div class="print-overlay" id="print-overlay" role="dialog" aria-modal="true" aria-labelledby="print-title" hidden>
+  <div class="print-in">
+    <h2 class="sr-only" id="print-title">拍立得列印中</h2>
+    <div class="print-stage" id="print-stage">
+      <div class="selfie-cat" id="selfie-cat"></div>
+      <div class="camera-wrap" id="camera-wrap">
+        <div class="camera" id="camera"></div>
+        <div class="eject">
+          <div class="polaroid polaroid-print" id="print-polaroid"></div>
+        </div>
+      </div>
+      <div class="flash" id="flash" aria-hidden="true"></div>
+    </div>
+    <p class="print-status" id="print-status" role="status">軟體貓準備自拍……</p>
+    <div class="print-actions" id="print-actions" hidden>
+      <button type="button" class="btn btn-primary btn-big" id="hang-btn">把照片掛上作戰牆</button>
+      <p class="print-review">留言已送出，正在等待工作人員審核。通過後所有人都會在作戰牆上看到它。</p>
+    </div>
+  </div>
+</div>
+
+<!-- 留言閱讀對話框 -->
+<dialog class="msg-dialog" id="msg-dialog" aria-labelledby="dlg-name">
+  <div class="dlg-in">
+    <button type="button" class="dlg-close" id="dlg-close" aria-label="關閉留言">✕<span class="dlg-close-text">關閉</span></button>
+    <div class="dlg-photo" id="dlg-photo"></div>
+    <div class="dlg-body">
+      <p class="dlg-cat"><span id="dlg-cat"></span></p>
+      <p class="dlg-msg" id="dlg-msg"></p>
+      <p class="dlg-meta"><span id="dlg-name"></span><span id="dlg-date"></span></p>
+      <p class="dlg-pending" id="dlg-pending" hidden>這張拍立得還在審核中，目前只有你看得到。</p>
+    </div>
+  </div>
+</dialog>
+
+<!-- 50 人解鎖動畫 -->
+<div class="battle" id="battle" role="dialog" aria-modal="true" aria-label="軟體貓戰隊大戰怪獸動畫" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha512-7eHRwcbYkK4d9g/6tD/mhkf++eoTHwpNM9woBxtPUBWm67zeAfFC+HrdoE2GanKeocly/VxeLvIqwvCdk7qScg==" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+<!-- BODY END -->
+<script src="js/config.js?v=45" defer></script>
+<script src="js/art.js?v=45" defer></script>
+<script src="js/moderation.js?v=45" defer></script>
+<script src="js/app.js?v=45" defer></script>
+<script src="js/battle.js?v=45" defer></script>
+</body>
+</html>

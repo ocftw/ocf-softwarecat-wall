@@ -1,0 +1,19 @@
+# 系統檔
+.DS_Store
+Thumbs.db
+._*
+
+# 編輯器與工具設定
+.claude/
+.vscode/
+.idea/
+
+# 原始設計檔（體積大，且不需要公開）
+*.psd
+
+# 打包輸出（Claude 預覽用，可用 node tools/build-single.js 重新產生）
+dist/
+
+# Python／Node 暫存
+__pycache__/
+node_modules/
