@@ -799,8 +799,8 @@ a { color: var(--light); }
 .gm-res-lab { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: clamp(18px, 2.2vw, 24px); }
 .gm-res-a { color: #ffd84a; font-family: var(--f-display); font-weight: 700; }
 .gm-res-b { color: #aaa; }
-.gm-res-track { height: 14px; border-radius: 999px; background: #2a2a2a; overflow: hidden; }
-.gm-res-fill { height: 100%; background: linear-gradient(90deg, #ffd84a, #ff8fd0); transform-origin: 0 50%; transform: scaleX(0);
+.gm-res-track { position: relative; height: 14px; border-radius: 999px; background: #4a4a4a; overflow: hidden; } /* 灰色＝左邊答案 */
+.gm-res-fill { height: 100%; background: linear-gradient(90deg, #ff8fd0, #ffd84a); transform-origin: 100% 50%; transform: scaleX(0); /* 彩色＝右邊答案，從右端長出來 */
   animation: gmfill 1.2s .8s cubic-bezier(.2,.7,.3,1) forwards; }
 @keyframes gmfill { to { transform: scaleX(var(--v)); } }
 @media (prefers-reduced-motion: reduce) { .gm-res-fill { animation: none; transform: scaleX(var(--v)); } }
