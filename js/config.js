@@ -7,7 +7,7 @@ window.OCF_CONFIG = {
   // 留空時網站會使用本機示範留言與 localStorage，不會送出任何資料。
   ENDPOINT: 'https://script.google.com/macros/s/AKfycbyiWne9tbFjAMe0ChK8EorDPWBOmasshpsZBUbSRhw-VKQcFZ7B8ncay3a7Wqrm5RKU/exec',
 
-  // 解鎖大戰動畫需要的「已核准」留言數
+  // 作戰牆的目標張數（已核准留言）；game-mode 分支的大戰動畫不再受這個數字限制
   GOAL: 50,
 
   // 原型測試控制（切換 0／2／49／50／63 則、模擬投稿失敗）。正式網站關閉。
