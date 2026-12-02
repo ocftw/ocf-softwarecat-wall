@@ -9,7 +9,7 @@
 <!-- HEAD START -->
 <title>軟體貓戰隊 - 支持 OCF 留言板</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="選一位軟體貓，寫下你對開放文化基金會 OCF 的支持，拍一張拍立得掛上作戰牆。集滿 50 張解鎖軟體貓大戰怪獸。">
+<meta name="description" content="選一位軟體貓，寫下你對開放文化基金會 OCF 的支持，拍一張拍立得掛上作戰牆。再玩三題大哉問小遊戲，看看你想像的世界，最後和軟體貓一起大戰怪獸。">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="軟體貓戰隊">
@@ -32,7 +32,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+Hei+HK:wght@300;400;500;700&family=Roboto+Slab:wght@300;400;500;700&family=Roboto:wght@300;400;500&display=swap">
 <!-- HEAD END -->
-<link rel="stylesheet" href="css/style.css?v=68">
+<link rel="stylesheet" href="css/style.css?v=69">
 </head>
 <body>
 <!-- BODY START -->
@@ -246,15 +246,18 @@
   </div>
 </dialog>
 
-<!-- 50 人解鎖動畫 -->
+<!-- 三題大哉問小遊戲（js/game.js） -->
+<div class="game" id="game" role="dialog" aria-modal="true" aria-label="三題大哉問小遊戲" hidden></div>
+<!-- 大戰動畫 -->
 <div class="battle" id="battle" role="dialog" aria-modal="true" aria-label="軟體貓戰隊大戰怪獸動畫" hidden></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha512-7eHRwcbYkK4d9g/6tD/mhkf++eoTHwpNM9woBxtPUBWm67zeAfFC+HrdoE2GanKeocly/VxeLvIqwvCdk7qScg==" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
 <!-- BODY END -->
-<script src="js/config.js?v=68" defer></script>
-<script src="js/art.js?v=68" defer></script>
-<script src="js/moderation.js?v=68" defer></script>
-<script src="js/app.js?v=68" defer></script>
-<script src="js/battle.js?v=68" defer></script>
+<script src="js/config.js?v=69" defer></script>
+<script src="js/art.js?v=69" defer></script>
+<script src="js/moderation.js?v=69" defer></script>
+<script src="js/app.js?v=69" defer></script>
+<script src="js/battle.js?v=69" defer></script>
+<script src="js/game.js?v=69" defer></script>
 </body>
 </html>

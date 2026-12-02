@@ -1,6 +1,6 @@
 /*
  * 軟體貓戰隊｜主流程
- * 選角 → 打字機留言 → 列印拍立得 → 飄上作戰牆 → 50 則解鎖大戰
+ * 選角 → 打字機留言 → 列印拍立得 → 飄上作戰牆 → 三題大哉問小遊戲 → 結果 → 大戰動畫
  * 核心流程只用原生 DOM 與 Web Animations API，GSAP 只負責大戰動畫。
  */
 (function () {
@@ -103,8 +103,8 @@
       if ($('#proto-fail') && $('#proto-fail').checked) {
         return wait(700).then(function () { throw new Error('模擬的網路錯誤'); });
       }
-      if (!CFG.ENDPOINT) {
-        // 示範模式：只存在這臺裝置
+      if (!Api.usesEndpoint()) {
+        // 示範模式（沒設端點，或原型控制切到示範筆數）：只存在這臺裝置，不會寫進試算表
         return wait(500).then(function () { return { ok: true, id: 'local-' + Date.now().toString(36), status: 'pending' }; });
       }
       return fetch(CFG.ENDPOINT, {
@@ -830,6 +830,16 @@
     });
   }
 
+  // 大戰動畫（小遊戲結束後、或作戰牆上的按鈕）
+  function openBattle() {
+    if (window.Battle) window.Battle.open({ count: state.approved.length, messages: state.approved.slice(-24), onClose: function () { $('#battle-btn').focus(); }, onJoin: function () { go('select'); } });
+  }
+  // 照片掛上作戰牆後，開始三題大哉問小遊戲；玩完看結果，再接大戰動畫
+  function startGame(entry) {
+    if (!window.CatGame || !entry) return;
+    window.CatGame.open({ cat: entry.cat_id, onDone: openBattle, onSkip: function () { $('#wall-title').focus(); } });
+  }
+
   function finishLanding(target, ov) {
     ov.hidden = true; ov.removeAttribute('style'); document.body.style.overflow = '';
     $('#hang-btn').disabled = false;
@@ -842,6 +852,8 @@
     var m = $('#meter'); m.classList.remove('bump'); void m.offsetWidth; m.classList.add('bump');
     // 背景更新一次正式資料
     refresh({ keepLanding: true });
+    var entry = state.lastEntry;
+    setTimeout(function () { startGame(entry); }, reduceMotion ? 200 : 1100);
   }
   function cssEsc(s) { return window.CSS && CSS.escape ? CSS.escape(s) : String(s).replace(/["\\]/g, '\\$&'); }
 
@@ -914,12 +926,11 @@
     if (count >= GOAL) {
       sub.textContent = GOAL + ' 道支援訊息集結完成' + (count > GOAL ? '，目前共 ' + count + ' 位夥伴' : '');
       sub.classList.add('done');
-      bb.disabled = false; $('#battle-btn-text').textContent = '播放大戰動畫';
     } else {
-      sub.textContent = '再 ' + (GOAL - count) + ' 張拍立得，解鎖軟體貓大戰怪獸';
+      sub.textContent = '再 ' + (GOAL - count) + ' 張拍立得，作戰牆就集滿 ' + GOAL + ' 張';
       sub.classList.remove('done');
-      bb.disabled = true; $('#battle-btn-text').textContent = '播放大戰動畫（' + count + '／' + GOAL + '）';
     }
+    bb.disabled = false; $('#battle-btn-text').textContent = '播放大戰動畫';
     var pn = $('#pending-note');
     if (pending) {
       pn.hidden = false;
@@ -997,9 +1008,7 @@
     $('#msg-dialog').addEventListener('click', function (e) { if (e.target === this) closeDialog(); });
     $('#msg-dialog').addEventListener('close', function () { if (dlgReturn && dlgReturn.focus) dlgReturn.focus(); });
 
-    $('#battle-btn').addEventListener('click', function () {
-      if (window.Battle) window.Battle.open({ count: state.approved.length, messages: state.approved.slice(-24), onClose: function () { $('#battle-btn').focus(); }, onJoin: function () { go('select'); } });
-    });
+    $('#battle-btn').addEventListener('click', openBattle);
 
     setupProto();
 
