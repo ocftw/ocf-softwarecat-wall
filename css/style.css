@@ -793,3 +793,14 @@ a { color: var(--light); }
 .gm-hero .mystery, .gm-intro-cat .mystery { height: 100%; width: auto; }
 .sf-zoom > .mystery, .sf-head > .mystery { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
 .ph .mystery.ph-cat { aspect-ratio: 4 / 5; }
+
+/* 結果畫面：三題結果直接列成進度條 */
+.gm-results { width: min(560px, 100%); display: flex; flex-direction: column; gap: 16px; margin-bottom: 10px; }
+.gm-res-lab { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: clamp(18px, 2.2vw, 24px); }
+.gm-res-a { color: #ffd84a; font-family: var(--f-display); font-weight: 700; }
+.gm-res-b { color: #aaa; }
+.gm-res-track { height: 14px; border-radius: 999px; background: #2a2a2a; overflow: hidden; }
+.gm-res-fill { height: 100%; background: linear-gradient(90deg, #ffd84a, #ff8fd0); transform-origin: 0 50%; transform: scaleX(0);
+  animation: gmfill 1.2s .8s cubic-bezier(.2,.7,.3,1) forwards; }
+@keyframes gmfill { to { transform: scaleX(var(--v)); } }
+@media (prefers-reduced-motion: reduce) { .gm-res-fill { animation: none; transform: scaleX(var(--v)); } }

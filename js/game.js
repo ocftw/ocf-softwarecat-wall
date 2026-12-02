@@ -189,33 +189,37 @@
     var box = el('div', 'gm-result');
     box.setAttribute('role', 'group');
     box.setAttribute('aria-label', '小遊戲結果');
-    var parts = resultText();
+    // 直接列出三題結果：每題一條進度條（左邊答案 x%／右邊答案 y%）
+    var res = el('div', 'gm-line gm-results');
+    res.style.setProperty('--d', '0.4s');
+    QUESTIONS.forEach(function (Q, k) {
+      var v = values[k] || 0;
+      var row = el('div', 'gm-res');
+      row.setAttribute('role', 'img');
+      row.setAttribute('aria-label', Q.q + Q.a + ' ' + v + '%，' + Q.b + ' ' + (100 - v) + '%');
+      var lab = el('div', 'gm-res-lab');
+      lab.appendChild(el('b', 'gm-res-a', Q.a + ' ' + v + '%'));
+      lab.appendChild(el('span', 'gm-res-b', Q.b + ' ' + (100 - v) + '%'));
+      row.appendChild(lab);
+      var tr = el('div', 'gm-res-track');
+      var fl = el('div', 'gm-res-fill'); fl.style.setProperty('--v', v / 100);
+      tr.appendChild(fl);
+      row.appendChild(tr);
+      res.appendChild(row);
+    });
+    box.appendChild(res);
     var lines = [
-      ['gm-r1', '結果出來了'],
-      ['gm-r2', '「在你想像的世界裡，' + parts.join('、') + '。」'],
       ['gm-r3', '這是你想像中的世界嗎？'],
       ['gm-r4', '是大家想像中的未來嗎？'],
       ['gm-r5', '請支持 OCF 讓更多討論發生']
     ];
     lines.forEach(function (l, i) {
       var p = el('p', 'gm-line ' + l[0], l[1]);
-      p.style.setProperty('--d', (0.4 + i * 1.3) + 's');
+      p.style.setProperty('--d', (1.8 + i * 1.3) + 's');
       box.appendChild(p);
-      if (i === 1) {
-        var chips = el('div', 'gm-line gm-chips');
-        chips.style.setProperty('--d', (0.4 + i * 1.3 + 0.5) + 's');
-        QUESTIONS.forEach(function (Q, k) {
-          var v = values[k] || 0;
-          var c = el('span', 'gm-chip');
-          c.appendChild(el('b', null, Q.a + ' ' + v + '%'));
-          c.appendChild(document.createTextNode('／' + Q.b + ' ' + (100 - v) + '%'));
-          chips.appendChild(c);
-        });
-        box.appendChild(chips);
-      }
     });
     var acts = el('div', 'gm-line gm-acts');
-    acts.style.setProperty('--d', (0.4 + lines.length * 1.3) + 's');
+    acts.style.setProperty('--d', (1.8 + lines.length * 1.3) + 's');
     var battle = el('button', 'btn btn-battle', '看軟體貓大戰怪獸');
     battle.type = 'button';
     battle.addEventListener('click', toBattle);
@@ -226,8 +230,8 @@
     root.appendChild(box);
     var live = el('p', 'sr-only'); live.setAttribute('aria-live', 'polite');
     root.appendChild(live);
-    setTimeout(function () { live.textContent = lines.map(function (l) { return l[1]; }).join(' '); }, 300);
-    setTimeout(function () { battle.focus({ preventScroll: true }); }, reduce() ? 100 : (0.4 + lines.length * 1.3) * 1000);
+    setTimeout(function () { live.textContent = QUESTIONS.map(function (Q, k) { var v = values[k] || 0; return Q.a + ' ' + v + '%，' + Q.b + ' ' + (100 - v) + '%。'; }).join('') + lines.map(function (l) { return l[1]; }).join(' '); }, 300);
+    setTimeout(function () { battle.focus({ preventScroll: true }); }, reduce() ? 100 : (1.8 + lines.length * 1.3) * 1000);
   }
 
   function toBattle() {
