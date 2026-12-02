@@ -276,6 +276,31 @@ def future_star(size=520):
     return out.crop(out.getchannel("A").point(lambda v: 255 if v > 6 else 0).getbbox())
 
 
+# 8. Forkmosa 水壺：OCF 聯名的透明藍灰水壺，瓶身直排白字 FORKMOSA
+def forkmosa_bottle():
+    p = Pen(240, 460)
+    body, body_hi = (150, 172, 188, 235), (196, 212, 224, 235)
+    cap_dark, cap_light = (88, 96, 108, 255), (170, 196, 210, 255)
+    # 瓶身（半透明藍灰）
+    p.group([("rr", ((40, 120, 200, 440), 34), body)])
+    p.fill("rr", ((52, 136, 74, 424), 12), body_hi)           # 左側反光
+    p.fill("rr", ((150, 132, 164, 430), 7), (96, 116, 132, 230))  # 吸管
+    # 瓶蓋：淺藍環＋深灰圓頂＋淺藍掀蓋
+    p.group([("rr", ((36, 96, 204, 128), 10), cap_light),
+             ("poly", [(46, 98), (60, 52), (100, 30), (150, 28), (186, 44), (196, 98)], cap_dark),
+             ("poly", [(108, 26), (176, 18), (214, 40), (210, 66), (150, 60), (112, 46)], cap_light)])
+    p.fill("poly", [(120, 32), (172, 26), (200, 42), (150, 48)], (214, 230, 238, 255))
+    # 直排白字 FORKMOSA
+    t = Image.new("RGBA", (300 * SS, 60 * SS), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    f = ImageFont.truetype("/System/Library/Fonts/HelveticaNeue.ttc", 46 * SS, index=1)
+    d.text((150 * SS, 30 * SS), "FORKMOSA", font=f, fill=(255, 255, 255, 255), anchor="mm",
+           stroke_width=2 * SS, stroke_fill=(70, 90, 105, 255))
+    t = t.rotate(90, expand=True)
+    p.im.alpha_composite(t, (int(92 * SS), int(132 * SS)))
+    return p.done(-8)
+
+
 if __name__ == "__main__":
     os.makedirs(out, exist_ok=True)
     save("meat", meat())
@@ -285,3 +310,4 @@ if __name__ == "__main__":
     save("cable", cable())
     save("usb", usb())
     save("future-star", future_star(), max_side=480)
+    save("forkmosa-bottle", forkmosa_bottle())

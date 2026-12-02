@@ -80,7 +80,8 @@
     { id: 'kernel-book', name: 'Linus 的核心運動寶典', w: 303, h: 360 },
     { id: 'cathedral-book', name: 'Raymond 的教堂與市集書籍', w: 309, h: 360 },
     { id: 'cable', name: '奈米合金裝甲的海底纜線', w: 355, h: 225 },
-    { id: 'usb', name: '切斷監控審查的 USB', w: 223, h: 360 }
+    { id: 'usb', name: '切斷監控審查的 USB', w: 223, h: 360 },
+    { id: 'forkmosa-bottle', name: 'Forkmosa 水壺', w: 201, h: 360 }
   ];
   var PROP_MAP = {};
   PROPS.forEach(function (p) { PROP_MAP[p.id] = p; });

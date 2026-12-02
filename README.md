@@ -46,7 +46,7 @@ ocf-softwarecat-wall/
 │   ├── cards/*.webp        六張角色卡圖（五位成員＋封閉怪獸，1114×1412 原圖縮為寬 600）
 │   ├── cutouts/*.webp      五位成員＋封閉怪獸的去背卡圖（tools/cutout-cards.py 產生）
 │   ├── boss/*.webp         大戰用的封閉怪獸：拆掉裝甲的身體＋三塊鎖頭裝甲（tools/boss-locks.py 產生）
-│   ├── props/*.webp        自拍道具（tools/make-props.py 繪製：肉、拖鞋、核心運動寶典、教堂與市集、海底纜線、USB）、future-star.webp（未來之星，開源隊長的裝備與大絕招）；star.webp 是 PSD 裡原本的星星，已不再使用
+│   ├── props/*.webp        自拍道具（tools/make-props.py 繪製：肉、拖鞋、核心運動寶典、教堂與市集、海底纜線、USB、Forkmosa 水壺）、future-star.webp（未來之星，開源隊長的裝備與大絕招）；star.webp 是 PSD 裡原本的星星，已不再使用
 │   ├── selfies/*.webp      五位角色的固定自拍圖（網站已改用下方的動態構圖，保留給社群分享用）
 │   ├── monster.svg         首頁橫幅的封閉怪獸（大戰動畫改用角色卡 06）
 │   ├── favicon.png / icon-180.png  分頁與手機主畫面圖示（開源隊長的臉）
@@ -153,7 +153,7 @@ python3 tools/cutout-cards.py source/cards
 | `anonymous` | `TRUE`／`FALSE` | 訪客 |
 | `status` | `pending`（預設）／`approved`／`rejected` | **管理者** |
 | `approved_at` | 改成 approved 時自動填入 | 系統（onEdit） |
-| `prop_id` | 自拍道具：`meat`／`slippers`／`kernel-book`／`cathedral-book`／`cable`／`usb`，空白代表不加 | 訪客 |
+| `prop_id` | 自拍道具：`meat`／`slippers`／`kernel-book`／`cathedral-book`／`cable`／`usb`／`forkmosa-bottle`，空白代表不加 | 訪客 |
 
 已經建好試算表的話，在 Apps Script 編輯器再執行一次 `setup()`，第 9 欄會補上 `prop_id` 標題，原有資料不受影響。
 
