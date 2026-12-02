@@ -861,7 +861,6 @@
       setTimeout(function () { target.classList.remove('pin-drop'); }, 600);
       target.focus({ preventScroll: true });
     } else $('#wall-title').focus();
-    var m = $('#meter'); m.classList.remove('bump'); void m.offsetWidth; m.classList.add('bump');
     // 背景更新一次正式資料
     refresh({ keepLanding: true });
     var entry = state.lastEntry;
@@ -923,30 +922,16 @@
     });
     $('#board-empty').hidden = all.length > 0;
 
-    // 進度
-    var shown = Math.min(count, GOAL);
+    // 人數（作戰牆不再有 50 張的目標與進度條）
     $('#wall-count').textContent = count;
     $('#nav-count').textContent = count;
     $('#hero-count').textContent = count;
-    $('#meter').setAttribute('aria-valuenow', String(shown));
-    $('#meter').setAttribute('aria-valuetext', count + ' 則已核准留言，目標 ' + GOAL + ' 則');
-    $('#meter-fill').style.transform = 'scaleX(' + (shown / GOAL) + ')';
-    var pendScale = Math.min(GOAL, count + pending) / GOAL;
-    $('#meter-pending').style.transform = 'scaleX(' + (pending && count < GOAL ? pendScale : 0) + ')';
-    var sub = $('#wall-sub');
     var bb = $('#battle-btn');
-    if (count >= GOAL) {
-      sub.textContent = GOAL + ' 道支援訊息集結完成' + (count > GOAL ? '，目前共 ' + count + ' 位夥伴' : '');
-      sub.classList.add('done');
-    } else {
-      sub.textContent = '再 ' + (GOAL - count) + ' 張拍立得，作戰牆就集滿 ' + GOAL + ' 張';
-      sub.classList.remove('done');
-    }
     bb.disabled = false; $('#battle-btn-text').textContent = '播放大戰動畫';
     var pn = $('#pending-note');
     if (pending) {
       pn.hidden = false;
-      pn.textContent = '你有 ' + pending + ' 張拍立得正在審核中（虛線框、條紋進度），通過後才會計入進度並公開給所有人。';
+      pn.textContent = '你有 ' + pending + ' 個留言正在審核中（虛線框、條紋進度），通過後才會計入進度並公開給所有人。';
     } else pn.hidden = true;
   }
 
