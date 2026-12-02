@@ -1,6 +1,6 @@
 /*
  * 軟體貓戰隊｜三題大哉問連打小遊戲
- * 每題 6 秒，連打 K（或按畫面上的 K 鍵）讓進度條往左邊的選項推進，每按一下 +2。
+ * 每題 6 秒，用滑鼠（手機用手指）連點畫面，讓進度條往左邊的選項推進，每點一下 +2。
  * 三題結束後顯示全黑結果畫面，再接大戰動畫。
  */
 (function () {
@@ -53,10 +53,9 @@
   function showIntro() {
     var box = el('div', 'gm-intro');
     box.appendChild(el('h2', 'gm-intro-title', '準備開戰...'));
-    box.appendChild(el('p', 'gm-intro-text', '按 K 開始進行'));
-    box.appendChild(el('p', 'gm-intro-text', '全程按 K'));
+    box.appendChild(el('p', 'gm-intro-text', '點擊開始進行'));
+    box.appendChild(el('p', 'gm-intro-text', '全程點擊'));
     var go = el('button', 'btn btn-primary btn-big gm-start', '開始');
-    go.setAttribute('aria-label', '開始（也可以按鍵盤 K）');
     go.type = 'button';
     go.addEventListener('click', nextQuestion);
     box.appendChild(go);
@@ -112,15 +111,16 @@
     bar.appendChild(ends);
     panel.appendChild(bar);
 
-    var kb = el('button', 'gm-k', 'K');
+    // 點畫面任何地方都算一下；中間的大按鈕是視覺焦點，也讓鍵盤使用者能用 Enter／空白鍵玩
+    var kb = el('button', 'gm-k', '點！');
     kb.type = 'button';
-    kb.setAttribute('aria-label', '推往「' + (cat.mystery ? Q.b : Q.a) + '」（也可以連打鍵盤 K）');
-    kb.addEventListener('pointerdown', function (e) { e.preventDefault(); press(); });
+    kb.setAttribute('aria-label', '推往「' + (cat.mystery ? Q.b : Q.a) + '」（連續點擊）');
     kb.addEventListener('click', function (e) { if (e.detail === 0) press(); }); // 鍵盤 Enter／空白鍵觸發
     panel.appendChild(kb);
-    panel.appendChild(el('p', 'gm-hint', cat.mystery ? '連打 K！每 ' + BOSS_PRESSES + ' 下才推動 1%……' : '連打 K！'));
+    panel.appendChild(el('p', 'gm-hint', cat.mystery ? '快連點！每 ' + BOSS_PRESSES + ' 下才推動 1%……' : '快連點！'));
+    stage.addEventListener('pointerdown', function (e) { if (e.button > 0) return; e.preventDefault(); press(); });
     var live = el('p', 'sr-only'); live.setAttribute('aria-live', 'polite'); live.className = 'sr-only gm-live';
-    live.textContent = '第 ' + (idx + 1) + ' 題：' + Q.q + (cat.mystery ? '從「' + Q.a + '」100% 開始，連打 K 推往「' + Q.b + '」，每 ' + BOSS_PRESSES + ' 下降 1%，' : '連打 K 推往「' + Q.a + '」，') + DURATION + ' 秒。';
+    live.textContent = '第 ' + (idx + 1) + ' 題：' + Q.q + (cat.mystery ? '從「' + Q.a + '」100% 開始，連續點擊推往「' + Q.b + '」，每 ' + BOSS_PRESSES + ' 下降 1%，' : '連續點擊推往「' + Q.a + '」，') + DURATION + ' 秒。';
     panel.appendChild(live);
     stage.appendChild(panel);
     root.appendChild(stage);
@@ -155,11 +155,7 @@
   }
 
   function onKey(e) {
-    if (e.key && e.key.toLowerCase() === 'k' && !e.repeat && !e.isComposing) {
-      e.preventDefault();
-      if (running) press();
-      else { var s = root.querySelector('.gm-start'); if (s) s.click(); }
-    } else if (e.key === 'Escape' && root.querySelector('.gm-result')) {
+    if (e.key === 'Escape' && root.querySelector('.gm-result')) {
       toBattle();
     }
   }
