@@ -120,7 +120,7 @@
     kb.setAttribute('aria-label', '推往「' + Q.a + '」（連續點擊）');
     kb.addEventListener('click', function (e) { if (e.detail === 0) press(); }); // 鍵盤 Enter／空白鍵觸發
     panel.appendChild(kb);
-    panel.appendChild(el('p', 'gm-hint', cat.mystery ? '快連點！每 ' + BOSS_PRESSES + ' 下才推動 1%……' : '快連點！'));
+    panel.appendChild(el('p', 'gm-hint', cat.mystery ? '很慢對吧，誰叫你選封閉怪獸。' : '快連點！'));
     stage.addEventListener('pointerdown', function (e) { if (e.button > 0) return; e.preventDefault(); press(); });
     var live = el('p', 'sr-only'); live.setAttribute('aria-live', 'polite'); live.className = 'sr-only gm-live';
     live.textContent = '第 ' + (idx + 1) + ' 題：' + Q.q + '連續點擊推往「' + Q.a + '」，' + (cat.mystery ? '每 ' + BOSS_PRESSES + ' 下才推動 1%，' : '') + DURATION + ' 秒。';
