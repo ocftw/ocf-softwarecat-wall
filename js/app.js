@@ -339,7 +339,7 @@
     boss.setAttribute('role', 'listitem');
     boss.dataset.cat = 'boss';
     boss.style.setProperty('--cc', '#CE0058');
-    var bossDesc = '由閉源軟硬體所打造的巨大怪獸，同時具有斷網衝擊波和實體切海底纜線的大刀、監控別人但自己不給監控的特殊鈦裝甲，我們只有集滿 ' + (CFG.GOAL || 50) + ' 則支持留言，用軟體貓戰隊來和他一戰！';
+    var bossDesc = '由閉源軟硬體所打造的巨大怪獸，同時具有斷網衝擊波和實體切海底纜線的大刀、監控別人但自己不給監控的特殊腦波裝甲，我們只有集滿所有支持留言，用軟體貓戰隊來和他一戰！';
     boss.setAttribute('aria-label', '選擇最終魔王：封閉怪獸。' + bossDesc);
     var bArt = el('div', 'card-art boss-mystery');
     bArt.innerHTML = ART.mysteryHTML({ decorative: true });
