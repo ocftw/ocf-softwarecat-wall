@@ -203,7 +203,11 @@
     ph.style.setProperty('--bga', st.bgAngle + 'deg');
     ph.style.setProperty('--bgm', st.bgMix + '%');
     var img = function (src, cls) { var i = new Image(); i.src = src; i.alt = ''; i.decoding = 'async'; i.className = cls; return i; };
-    var ci = img(ART.cutoutSrc(c.id), 'ph-cat');
+    var ci;
+    if (c.mystery) {
+      var tmp = document.createElement('div'); tmp.innerHTML = ART.mysteryHTML({ decorative: true, cls: 'ph-cat' });
+      ci = tmp.firstChild; ci.style.aspectRatio = c.cut.w + ' / ' + c.cut.h;
+    } else ci = img(ART.cutoutSrc(c.id), 'ph-cat');
     ci.style.width = st.cat.w + '%'; ci.style.left = st.cat.left + '%'; ci.style.top = st.cat.top + '%';
     ci.style.transformOrigin = st.cat.ox + '% ' + st.cat.oy + '%';
     ci.style.transform = 'rotate(' + st.cat.rot.toFixed(1) + 'deg)';
@@ -313,16 +317,19 @@
       wrap.appendChild(b);
       dots.appendChild(el('i'));
     });
-    // 第六張：封閉怪獸（不能選，只是讓大家知道要打倒誰）
-    var boss = el('div', 'cat-card is-boss');
+    // 第六張：封閉怪獸，也可以選來留言；卡面只有黑色迷霧和問號，不露出真面目
+    var B = ART.BOSS;
+    var boss = el('button', 'cat-card is-boss');
+    boss.type = 'button';
     boss.setAttribute('role', 'listitem');
+    boss.dataset.cat = 'boss';
     boss.style.setProperty('--cc', '#CE0058');
     var bossDesc = '由閉源軟硬體所打造的巨大怪獸，同時具有斷網衝擊波和實體切海底纜線的大刀、監控別人但自己不給監控的特殊鈦裝甲，我們只有集滿 ' + (CFG.GOAL || 50) + ' 則支持留言，用軟體貓戰隊來和他一戰！';
-    boss.setAttribute('aria-label', '最終魔王：封閉怪獸。' + bossDesc);
-    // 怪獸的真面目留到大戰動畫再揭曉，卡面只放一個大問號
+    boss.setAttribute('aria-label', '選擇最終魔王：封閉怪獸。' + bossDesc);
     var bArt = el('div', 'card-art boss-mystery');
-    var q = el('span', 'boss-q', '?'); q.setAttribute('aria-hidden', 'true');
-    bArt.appendChild(q);
+    bArt.innerHTML = ART.mysteryHTML({ decorative: true });
+    var bSel = el('span', 'fc-select', B.selfieLine); bSel.setAttribute('aria-hidden', 'true');
+    bArt.appendChild(bSel);
     var bName = el('span', 'card-name fc-name'); bName.appendChild(el('span', null, '封閉怪獸'));
     var bMeta = el('div', 'card-meta');
     var bStats = el('div', 'fc-stats');
@@ -335,7 +342,9 @@
     bMeta.appendChild(bStats);
     bMeta.appendChild(el('span', 'card-gear', '最終魔王'));
     bMeta.appendChild(el('p', 'card-mission', bossDesc));
+    bMeta.appendChild(el('span', 'card-cta', '送出支持 →'));
     boss.appendChild(bArt); boss.appendChild(bName); boss.appendChild(bMeta);
+    boss.addEventListener('click', function () { pickCat('boss', boss); });
     wrap.appendChild(boss);
     dots.appendChild(el('i'));
     $('#hero-monster').innerHTML = ART.monsterSVG();
@@ -647,7 +656,10 @@
     if (c.w >= c.h) rig.style.width = '90%'; else rig.style.height = '92%';
     var zoom = el('div', 'sf-zoom');
     zoom.style.transformOrigin = (c.face[0] * 100) + '% ' + (c.face[1] * 100) + '%';
-    var cutImg = function (alt) { var i = new Image(); i.src = ART.cutoutSrc(cat.id); i.alt = alt; i.draggable = false; return i; };
+    var cutImg = function (alt) {
+      if (cat.mystery) { var t = document.createElement('div'); t.innerHTML = ART.mysteryHTML(alt ? { alt: alt } : { decorative: true }); return t.firstChild; }
+      var i = new Image(); i.src = ART.cutoutSrc(cat.id); i.alt = alt; i.draggable = false; return i;
+    };
     zoom.appendChild(cutImg(cat.name + '對著鏡頭自拍：鏡頭推近、甩頭、眼神閃光'));
     var head = el('div', 'sf-head');
     var mask = 'radial-gradient(ellipse ' + (c.face[2] * 100) + '% ' + (c.face[3] * 100) + '% at ' + (c.face[0] * 100) + '% ' + (c.face[1] * 100) + '%, #000 74%, transparent 100%)';

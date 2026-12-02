@@ -12,7 +12,7 @@
 var SHEET_NAME = 'messages';
 var HEADERS = ['id', 'created_at', 'cat_id', 'message', 'display_name', 'anonymous', 'status', 'approved_at', 'prop_id'];
 var COL = { id: 1, created_at: 2, cat_id: 3, message: 4, display_name: 5, anonymous: 6, status: 7, approved_at: 8, prop_id: 9 };
-var CAT_IDS = ['freedom', 'security', 'captain', 'keyboard', 'global'];
+var CAT_IDS = ['freedom', 'security', 'captain', 'keyboard', 'global', 'boss']; // boss：封閉怪獸，也可以選來留言
 var PROP_IDS = ['meat', 'slippers', 'kernel-book', 'cathedral-book', 'cable', 'usb']; // 自拍道具，空字串代表不加
 var STATUSES = ['pending', 'approved', 'rejected'];
 var MESSAGE_MAX = 120;

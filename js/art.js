@@ -87,6 +87,28 @@
 
   var CAT_MAP = {};
   CATS.forEach(function (c) { CAT_MAP[c.id] = c; });
+  // 封閉怪獸也可以選來留言，但不露出真面目：一律用黑色迷霧＋問號表現（mysteryHTML）
+  var BOSS = {
+    id: 'boss', name: '封閉怪獸', badge: '？', gearName: '？？？', mystery: true,
+    color: '#2a0f3d', ink: '#ffffff',
+    cut: { w: 800, h: 1000, face: [0.5, 0.4, 0.3, 0.2], eye: [0.5, 0.38] },
+    mission: '？？？',
+    selfieLine: '我的任務是……這是秘密！',
+    alt: '被黑色迷霧籠罩、看不清全貌的封閉怪獸，周圍飄著許多問號'
+  };
+  CAT_MAP.boss = BOSS;
+  // 迷霧裡的問號：固定位置與大小，同一個畫面重複畫兩層也能完全重疊
+  var MQ = [[18, 22, 22, 0], [62, 14, 30, 1.2], [80, 40, 18, 0.6], [30, 52, 40, 1.8], [56, 46, 54, 0.3], [12, 70, 20, 2.4],
+            [74, 68, 26, 1.5], [44, 80, 22, 0.9], [88, 82, 16, 2.1], [38, 28, 16, 2.7], [66, 88, 18, 0.4], [22, 88, 14, 1.1]];
+  function mysteryHTML(opts) {
+    opts = opts || {};
+    var alt = opts.decorative ? '' : (opts.alt || BOSS.alt);
+    var q = MQ.map(function (m, i) {
+      return '<span class="mq' + (i % 3 === 1 ? ' mq-pink' : i % 3 === 2 ? ' mq-lime' : '') + '" style="left:' + m[0] + '%;top:' + m[1] + '%;--s:' + m[2] + ';--d:' + m[3] + 's">?</span>';
+    }).join('');
+    return '<div class="mystery cat-art' + (opts.cls ? ' ' + opts.cls : '') + '"' +
+      (opts.decorative ? ' aria-hidden="true"' : ' role="img" aria-label="' + esc(alt) + '"') + '><span class="mfog"></span>' + q + '</div>';
+  }
 
   function st(w) { return 'stroke="' + INK + '" stroke-width="' + (w || SW) + '" stroke-linejoin="round" stroke-linecap="round"'; }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
@@ -113,6 +135,7 @@
   function catImg(id, opts) {
     opts = opts || {};
     var c = CAT_MAP[id];
+    if (c.mystery) return mysteryHTML({ decorative: opts.decorative, alt: opts.alt });
     var alt = opts.decorative ? '' : (opts.alt || c.alt);
     // opts.cutout：改用去背角色卡圖（新版造型）
     var src = opts.cutout ? cutoutSrc(c.id) : charSrc(c.id);
@@ -266,7 +289,7 @@
     echoSVG: echoSVG, upliftSVG: upliftSVG,
     CATS: CATS, CAT_MAP: CAT_MAP, INK: INK,
     PROPS: PROPS, PROP_MAP: PROP_MAP, propSrc: propSrc,
-    catImg: catImg, charSrc: charSrc, cutoutSrc: cutoutSrc, bossSrc: bossSrc, selfieSrc: selfieSrc, portraitSrc: portraitSrc, STATS: STATS, STAT_NAMES: STAT_NAMES, STAT_LABELS: STAT_LABELS,
+    catImg: catImg, charSrc: charSrc, cutoutSrc: cutoutSrc, mysteryHTML: mysteryHTML, BOSS: BOSS, bossSrc: bossSrc, selfieSrc: selfieSrc, portraitSrc: portraitSrc, STATS: STATS, STAT_NAMES: STAT_NAMES, STAT_LABELS: STAT_LABELS,
     monsterSVG: monsterSVG, citySVG: citySVG, typewriterSVG: typewriterSVG, cameraSVG: cameraSVG
   };
   root.CatArt = api;

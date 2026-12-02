@@ -9,6 +9,7 @@
 
   var DURATION = 6;    // 每題秒數
   var STEP = 2;        // 每按一下增加的百分比
+  var BOSS_PRESSES = 3; // 選封閉怪獸時：每題從 100% 開始，每按 3 下才降 1%
   // a = 進度條左端（連打推往這邊），b = 右端；result 依數值由高到低對應三種結果
   var QUESTIONS = [
     { q: '網路言論應該完全自由不受管制嗎？', a: '自由', b: '不自由',
@@ -19,7 +20,7 @@
       result: ['政府資料全部開放', '政府資料只開放一部分', '政府資料都鎖在抽屜裡'] }
   ];
 
-  var root, opts, cat, idx, value, timer, endAt, running, values, keyHandler, returnFocus;
+  var root, opts, cat, idx, value, timer, endAt, running, values, keyHandler, returnFocus, presses;
   var reduce = function () { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
   function $(s) { return root.querySelector(s); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -75,7 +76,8 @@
     idx++;
     if (idx >= QUESTIONS.length) { showResult(); return; }
     var Q = QUESTIONS[idx];
-    value = 0;
+    value = cat.mystery ? 100 : 0;
+    presses = 0;
     root.innerHTML = '';
     var stage = el('div', 'gm-stage');
     var hero = el('div', 'gm-hero');
@@ -96,28 +98,29 @@
     var bar = el('div', 'gm-bar');
     bar.setAttribute('role', 'meter');
     bar.setAttribute('aria-labelledby', 'gm-q');
-    bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100'); bar.setAttribute('aria-valuenow', '0');
+    bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100'); bar.setAttribute('aria-valuenow', String(value));
     var track = el('div', 'gm-track');
     var fill = el('div', 'gm-fill');
+    fill.style.transform = 'scaleX(' + (value / 100) + ')';
     track.appendChild(fill);
-    var pct = el('span', 'gm-pct', Q.a + ' 0%');
+    var pct = el('span', 'gm-pct', Q.a + ' ' + value + '%');
     track.appendChild(pct);
     bar.appendChild(track);
     var ends = el('div', 'gm-ends');
-    ends.appendChild(el('span', 'gm-end gm-end-a', '← ' + Q.a));
-    ends.appendChild(el('span', 'gm-end gm-end-b', Q.b));
+    ends.appendChild(el('span', 'gm-end gm-end-a', (cat.mystery ? '' : '← ') + Q.a));
+    ends.appendChild(el('span', 'gm-end gm-end-b', Q.b + (cat.mystery ? ' →' : '')));
     bar.appendChild(ends);
     panel.appendChild(bar);
 
     var kb = el('button', 'gm-k', 'K');
     kb.type = 'button';
-    kb.setAttribute('aria-label', '推往「' + Q.a + '」（也可以連打鍵盤 K）');
+    kb.setAttribute('aria-label', '推往「' + (cat.mystery ? Q.b : Q.a) + '」（也可以連打鍵盤 K）');
     kb.addEventListener('pointerdown', function (e) { e.preventDefault(); press(); });
     kb.addEventListener('click', function (e) { if (e.detail === 0) press(); }); // 鍵盤 Enter／空白鍵觸發
     panel.appendChild(kb);
-    panel.appendChild(el('p', 'gm-hint', '連打 K！'));
+    panel.appendChild(el('p', 'gm-hint', cat.mystery ? '連打 K！每 ' + BOSS_PRESSES + ' 下才推動 1%……' : '連打 K！'));
     var live = el('p', 'sr-only'); live.setAttribute('aria-live', 'polite'); live.className = 'sr-only gm-live';
-    live.textContent = '第 ' + (idx + 1) + ' 題：' + Q.q + '連打 K 推往「' + Q.a + '」，' + DURATION + ' 秒。';
+    live.textContent = '第 ' + (idx + 1) + ' 題：' + Q.q + (cat.mystery ? '從「' + Q.a + '」100% 開始，連打 K 推往「' + Q.b + '」，每 ' + BOSS_PRESSES + ' 下降 1%，' : '連打 K 推往「' + Q.a + '」，') + DURATION + ' 秒。';
     panel.appendChild(live);
     stage.appendChild(panel);
     root.appendChild(stage);
@@ -139,7 +142,9 @@
 
   function press() {
     if (!running) return;
-    value = Math.min(100, value + STEP);
+    presses++;
+    if (cat.mystery) { if (presses % BOSS_PRESSES === 0) value = Math.max(0, value - 1); }
+    else value = Math.min(100, value + STEP);
     var Q = QUESTIONS[idx];
     var fill = $('.gm-fill'); if (fill) fill.style.transform = 'scaleX(' + (value / 100) + ')';
     var pct = $('.gm-pct'); if (pct) pct.textContent = Q.a + ' ' + value + '%';
