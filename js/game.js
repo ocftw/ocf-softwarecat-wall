@@ -8,8 +8,8 @@
   var ART = window.CatArt;
 
   var DURATION = 6;    // 每題秒數
-  var STEP = 2;        // 每按一下增加的百分比
-  var BOSS_PRESSES = 3; // 選封閉怪獸時：一樣從 0 開始，但每點 3 下才推動 1%
+  var STEP = 3;        // 每按一下增加的百分比（6 秒內點 34 下可到 100%）
+  var BOSS_PRESSES = 2; // 選封閉怪獸時：一樣從 0 開始，但每點 2 下才推動 1%
   // a = 好的那一端（進度條右邊，越點越接近），b = 進度條左邊（起點）
   // result 依「a 的百分比」由高到低對應三種結果
   var QUESTIONS = [
@@ -43,6 +43,7 @@
   }
 
   function close() {
+    if (!root) return;
     stopTimer();
     document.removeEventListener('keydown', keyHandler);
     root.hidden = true;
