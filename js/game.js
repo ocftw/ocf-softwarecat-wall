@@ -1,13 +1,13 @@
 /*
  * 軟體貓戰隊｜三題大哉問連打小遊戲
- * 每題 10 秒，連打 K（或按畫面上的 K 鍵）讓進度條往左邊的選項推進，每按一下 +2。
+ * 每題 6 秒，連打 K（或按畫面上的 K 鍵）讓進度條往左邊的選項推進，每按一下 +2。
  * 三題結束後顯示全黑結果畫面，再接大戰動畫。
  */
 (function () {
   'use strict';
   var ART = window.CatArt;
 
-  var DURATION = 10;   // 每題秒數
+  var DURATION = 6;    // 每題秒數
   var STEP = 2;        // 每按一下增加的百分比
   // a = 進度條左端（連打推往這邊），b = 右端；result 依數值由高到低對應三種結果
   var QUESTIONS = [
@@ -51,12 +51,11 @@
   /* ---------- 開場說明 ---------- */
   function showIntro() {
     var box = el('div', 'gm-intro');
-    box.appendChild(el('p', 'gm-kicker', '開戰前的小遊戲'));
-    box.appendChild(el('h2', 'gm-intro-title', '三題大哉問，你想要什麼樣的世界？'));
-    var p = el('p', 'gm-intro-text');
-    p.textContent = '每題 ' + DURATION + ' 秒。連打鍵盤上的 K（手機請點畫面上的 K 鍵），進度條就會往左邊的答案推進。不按，就會停在右邊。';
-    box.appendChild(p);
-    var go = el('button', 'btn btn-primary btn-big gm-start', '開始（或按 K）');
+    box.appendChild(el('h2', 'gm-intro-title', '準備開戰...'));
+    box.appendChild(el('p', 'gm-intro-text', '按 K 開始進行'));
+    box.appendChild(el('p', 'gm-intro-text', '全程按 K'));
+    var go = el('button', 'btn btn-primary btn-big gm-start', '開始');
+    go.setAttribute('aria-label', '開始（也可以按鍵盤 K）');
     go.type = 'button';
     go.addEventListener('click', nextQuestion);
     box.appendChild(go);
