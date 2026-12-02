@@ -55,7 +55,7 @@
     var box = el('div', 'gm-intro');
     box.appendChild(el('h2', 'gm-intro-title', '準備開戰...'));
     box.appendChild(el('p', 'gm-intro-text', '點擊開始進行'));
-    box.appendChild(el('p', 'gm-intro-text', '全程點擊'));
+    box.appendChild(el('p', 'gm-intro-text', '瘋狂點就對了'));
     var go = el('button', 'btn btn-primary btn-big gm-start', '開始');
     go.type = 'button';
     go.addEventListener('click', nextQuestion);
