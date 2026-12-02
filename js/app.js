@@ -99,6 +99,21 @@
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(function (j) { if (!j || !j.ok || !Array.isArray(j.messages)) throw new Error('bad payload'); return j.messages.map(normalize).filter(Boolean); });
     },
+    // 小遊戲結果：送出三題數字，回傳大家的平均（不含封閉怪獸）
+    saveGame: function (catId, values) {
+      if (!Api.usesEndpoint()) {
+        // 示範模式：不送出，回傳示範用的平均
+        return wait(400).then(function () { return { ok: true, count: 128, avg: [63, 74, 58], demo: true }; });
+      }
+      var playId = 'g' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+      return fetch(CFG.ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ type: 'game', play_id: playId, cat_id: catId, values: values }),
+        redirect: 'follow'
+      }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (j) { if (!j || !j.ok) throw new Error(j && j.error || 'unknown'); return j; });
+    },
     submit: function (payload) {
       if ($('#proto-fail') && $('#proto-fail').checked) {
         return wait(700).then(function () { throw new Error('模擬的網路錯誤'); });
@@ -849,7 +864,10 @@
   // 照片掛上作戰牆後，開始三題大哉問小遊戲；玩完看結果，再接大戰動畫
   function startGame(entry) {
     if (!window.CatGame || !entry) return;
-    window.CatGame.open({ cat: entry.cat_id, onDone: openBattle, onSkip: function () { $('#wall-title').focus(); } });
+    window.CatGame.open({
+      cat: entry.cat_id, onDone: openBattle, onSkip: function () { $('#wall-title').focus(); },
+      submitResult: function (values) { return Api.saveGame(entry.cat_id, values); }
+    });
   }
 
   function finishLanding(target, ov) {

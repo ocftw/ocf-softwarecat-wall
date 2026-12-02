@@ -3,6 +3,7 @@
  *
  * 公開網頁 → POST 到這個 Web App → 寫入 Google Sheets（status = pending）
  * 管理者在試算表把 status 改成 approved → 網頁 GET 只取得 approved 留言
+ * 小遊戲結果 → POST type=game → 寫入 game 工作表（不需審核，只有數字）→ GET action=stats 取得大家的平均
  *
  * 部署：擴充功能 → Apps Script → 貼上本檔 → 執行 setup() 一次
  *      → 部署 → 新增部署作業 → 類型「網頁應用程式」
@@ -23,6 +24,13 @@ var LIST_CACHE_SECONDS = 60;      // 公開清單快取秒數
 var DUPLICATE_WINDOW_SECONDS = 600; // 同一段留言 10 分鐘內只收一次
 var GLOBAL_RATE_PER_MINUTE = 30;  // 全站每分鐘投稿上限，避免灌爆
 
+// 小遊戲結果統計：只記三題的數字，不記任何個資；封閉怪獸的紀錄會存下來，但不算進平均
+var GAME_SHEET = 'game';
+var GAME_HEADERS = ['id', 'created_at', 'cat_id', 'q1', 'q2', 'q3'];
+var GAME_RATE_PER_MINUTE = 120;   // 全站每分鐘最多收幾場遊戲結果
+var GAME_DUP_SECONDS = 21600;     // 同一場（play_id）6 小時內只收一次
+var GAME_STATS_KEY = 'game_stats_v1'; // Script Properties：{ n: 場數, s: [三題總和] }
+
 /* ---------- 初始化試算表（手動執行一次） ---------- */
 function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -42,11 +50,13 @@ function setup() {
     SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=$G2="pending"').setBackground('#fff4d6').setRanges([range]).build()
   ];
   sh.setConditionalFormatRules(rules);
+  gameSheet_();
 }
 
 /* ---------- GET：公開的已核准留言 ---------- */
 function doGet(e) {
   var action = (e && e.parameter && e.parameter.action) || 'list';
+  if (action === 'stats') return json_(gameStats_());
   if (action !== 'list') return json_({ ok: false, error: 'unknown_action' });
   var cache = CacheService.getScriptCache();
   var cached = cache.get(LIST_CACHE_KEY);
@@ -92,6 +102,8 @@ function doPost(e) {
   } catch (err) {
     return json_({ ok: false, error: 'bad_json' });
   }
+
+  if (data.type === 'game') return saveGame_(data);
 
   // 垃圾留言陷阱：有填就假裝成功，但不寫入
   if (data.website) return json_({ ok: true, id: Utilities.getUuid(), status: 'pending' });
@@ -152,6 +164,85 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/* ---------- 小遊戲結果 ---------- */
+function gameSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(GAME_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(GAME_SHEET);
+    sh.getRange(1, 1, 1, GAME_HEADERS.length).setValues([GAME_HEADERS]).setFontWeight('bold').setBackground('#d7dcf0');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+// 大家的平均（不含封閉怪獸）。沒有任何紀錄時 avg 為 null
+function gameStats_() {
+  var raw = PropertiesService.getScriptProperties().getProperty(GAME_STATS_KEY);
+  var st = raw ? JSON.parse(raw) : { n: 0, s: [0, 0, 0] };
+  return { ok: true, count: st.n, avg: st.n ? st.s.map(function (x) { return Math.round(x / st.n); }) : null };
+}
+
+function saveGame_(data) {
+  var playId = String(data.play_id || '');
+  if (!/^[A-Za-z0-9-]{8,64}$/.test(playId)) return json_({ ok: false, error: 'bad_play' });
+  var catId = String(data.cat_id || '');
+  if (CAT_IDS.indexOf(catId) === -1) return json_({ ok: false, error: 'bad_cat' });
+  var vals = data.values;
+  if (!Array.isArray(vals) || vals.length !== 3) return json_({ ok: false, error: 'bad_values' });
+  for (var i = 0; i < 3; i++) {
+    if (typeof vals[i] !== 'number' || vals[i] % 1 !== 0 || vals[i] < 0 || vals[i] > 100) return json_({ ok: false, error: 'bad_values' });
+  }
+  var cache = CacheService.getScriptCache();
+  var dupKey = 'game_' + playId;
+  if (cache.get(dupKey)) return json_(gameStats_());
+
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+  } catch (err) {
+    return json_({ ok: false, error: 'busy' });
+  }
+  try {
+    var minuteKey = 'grate_' + Math.floor(Date.now() / 60000);
+    var n = Number(cache.get(minuteKey) || 0);
+    if (n >= GAME_RATE_PER_MINUTE) return json_({ ok: false, error: 'rate_limited' });
+    cache.put(minuteKey, String(n + 1), 120);
+
+    gameSheet_().appendRow([playId, new Date().toISOString(), catId, vals[0], vals[1], vals[2]]);
+    if (catId !== 'boss') {
+      var props = PropertiesService.getScriptProperties();
+      var raw = props.getProperty(GAME_STATS_KEY);
+      var st = raw ? JSON.parse(raw) : { n: 0, s: [0, 0, 0] };
+      st.n += 1;
+      for (var k = 0; k < 3; k++) st.s[k] += vals[k];
+      props.setProperty(GAME_STATS_KEY, JSON.stringify(st));
+    }
+    cache.put(dupKey, '1', GAME_DUP_SECONDS);
+    return json_(gameStats_());
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// 手動執行：依 game 工作表重新計算平均（例如手動刪掉幾列灌票資料之後）
+function recomputeGameStats() {
+  var sh = gameSheet_();
+  var last = sh.getLastRow();
+  var st = { n: 0, s: [0, 0, 0] };
+  if (last >= 2) {
+    sh.getRange(2, 1, last - 1, GAME_HEADERS.length).getValues().forEach(function (r) {
+      if (String(r[2]) === 'boss') return;
+      var v = [Number(r[3]), Number(r[4]), Number(r[5])];
+      if (v.some(function (x) { return !(x >= 0 && x <= 100); })) return;
+      st.n += 1;
+      for (var k = 0; k < 3; k++) st.s[k] += v[k];
+    });
+  }
+  PropertiesService.getScriptProperties().setProperty(GAME_STATS_KEY, JSON.stringify(st));
+  return st;
 }
 
 /* ---------- 管理者把 status 改成 approved 時自動記錄時間 ---------- */

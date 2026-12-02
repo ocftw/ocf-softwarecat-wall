@@ -188,6 +188,7 @@
     box.setAttribute('role', 'group');
     box.setAttribute('aria-label', '小遊戲結果');
     // 直接列出三題結果，進度條樣式和遊戲畫面一樣（左邊起點、右邊好的答案，條內顯示右邊答案的百分比）
+    var wraps = [];
     var res = el('div', 'gm-line gm-results');
     res.style.setProperty('--d', '0.4s');
     QUESTIONS.forEach(function (Q, k) {
@@ -196,18 +197,40 @@
       row.setAttribute('role', 'img');
       row.setAttribute('aria-label', Q.q + Q.b + ' ' + (100 - v) + '%，' + Q.a + ' ' + v + '%');
       row.appendChild(el('p', 'gm-res-q', Q.q));
+      var wrap = el('div', 'gm-trackwrap');
       var track = el('div', 'gm-track');
       var fill = el('div', 'gm-fill gm-res-fill2'); fill.style.setProperty('--v', v / 100);
       track.appendChild(fill);
       track.appendChild(el('span', 'gm-pct', Q.a + ' ' + v + '%'));
-      row.appendChild(track);
+      wrap.appendChild(track);
+      row.appendChild(wrap);
+      wraps.push(wrap);
       var ends = el('div', 'gm-ends');
       ends.appendChild(el('span', 'gm-end gm-end-b', Q.b));
       ends.appendChild(el('span', 'gm-end gm-end-a', Q.a + ' →'));
       row.appendChild(ends);
       res.appendChild(row);
     });
+    var countLine = el('p', 'gm-res-count');
+    res.appendChild(countLine);
     box.appendChild(res);
+    // 送出這一場的結果，拿回大家的平均，在每條進度條上加一條白線
+    if (opts.submitResult) {
+      opts.submitResult(values.slice()).then(function (st) {
+        if (!st || !st.avg || !root.contains(res)) return;
+        st.avg.forEach(function (avg, k) {
+          var w = wraps[k]; if (!w) return;
+          var m = el('div', 'gm-avg' + (avg < 15 ? ' at-start' : avg > 85 ? ' at-end' : ''));
+          m.style.left = avg + '%';
+          m.appendChild(el('span', 'gm-avg-label', '大家 ' + avg + '%'));
+          w.appendChild(m);
+          var row = w.parentNode;
+          row.setAttribute('aria-label', row.getAttribute('aria-label') + '；大家平均 ' + QUESTIONS[k].a + ' ' + avg + '%');
+        });
+        countLine.textContent = '已有 ' + Number(st.count).toLocaleString('zh-TW') + ' 人玩過，白線是大家的平均' + (st.demo ? '（示範數據）' : '');
+        countLine.classList.add('on');
+      }).catch(function () { /* 讀不到統計就只顯示自己的結果 */ });
+    }
     var lines = [
       ['gm-r3', '這是你想像中的世界嗎？'],
       ['gm-r4', '和大家想像中的未來一樣嗎？'],
