@@ -61,6 +61,7 @@ ocf-softwarecat-wall/
     ├── boss-locks.py       拆出封閉怪獸的鎖頭裝甲（需要 opencv-python）
     ├── make-props.py       繪製自拍道具
     ├── captain-card.py     把未來之星放進開源隊長角色卡的拳頭裡（輸出 assets/cards/captain.webp，先跑 make-props.py）
+    ├── captain-held.py     開源隊長握著未來之星的去背圖（輸出 assets/cutouts/captain-star.webp；打字機旁、自拍、拍立得、小遊戲用，大戰動畫仍用空拳版）
     ├── test-moderation.js  髒話與網址規則測試
     ├── sync-gs.js          把規則同步進 Code.gs
     └── build-single.js     打包成單一 HTML（Claude 預覽用，輸出到 dist/）

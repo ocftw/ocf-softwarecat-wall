@@ -47,7 +47,9 @@
       gearDesc: '搜集大家的留言集氣而成的能量，匯聚成閃耀的七彩之星，象徵美好的未來能量無限。',
       color: '#e2363d', ink: '#ffffff', w: 404, h: 790,
       face: [0.45, 0.50, 0.38, 0.12], eye: [0.36, 0.50],
-      cut: { w: 680, h: 900, face: [0.55,0.22,0.36,0.15], eye: [0.63,0.165] },
+      // 握著未來之星的版本（tools/captain-held.py）；大戰動畫用 plainCut（空拳，星星在大絕招時才冒出來）
+      cut: { w: 736, h: 918, face: [0.584,0.236,0.333,0.147], eye: [0.658,0.182], src: 'captain-star' },
+      plainCut: { w: 680, h: 900 },
       mission: '讓技術自由開放，能被使用、研究和改進。',
       selfieLine: '我的任務是讓技術自由開放，能被使用、研究和改進！',
       alt: '紅色制服、戴墨鏡的開源隊長，一手握拳舉高，一手叉腰'
@@ -117,7 +119,10 @@
   /* ---------- 角色原圖 ---------- */
   // 大戰動畫的封閉怪獸（角色卡 06 去背並拆出鎖頭裝甲，tools/boss-locks.py 產生）
   function bossSrc(name) { return BASE + 'boss/' + name + '.webp'; }
-  function cutoutSrc(id) { return BASE + 'cutouts/' + id + '.webp'; }
+  function cutoutSrc(id, plain) {
+    var c = CAT_MAP[id];
+    return BASE + 'cutouts/' + (c && c.cut && c.cut.src && !plain ? c.cut.src : id) + '.webp';
+  }
   function charSrc(id) { return BASE + 'characters/' + id + '.webp'; }
   function selfieSrc(id) { return BASE + 'selfies/' + id + '.webp'; }
   // 選角卡畫像：完整角色卡圖（含編號與放射光背景），boss 為封閉怪獸
@@ -139,8 +144,10 @@
     if (c.mystery) return mysteryHTML({ decorative: opts.decorative, alt: opts.alt });
     var alt = opts.decorative ? '' : (opts.alt || c.alt);
     // opts.cutout：改用去背角色卡圖（新版造型）
-    var src = opts.cutout ? cutoutSrc(c.id) : charSrc(c.id);
-    var w = opts.cutout ? c.cut.w : c.w, h = opts.cutout ? c.cut.h : c.h;
+    // opts.plain：大戰動畫用的版本（開源隊長空拳）
+    var dims = opts.plain && c.plainCut ? c.plainCut : c.cut;
+    var src = opts.cutout ? cutoutSrc(c.id, opts.plain) : charSrc(c.id);
+    var w = opts.cutout ? dims.w : c.w, h = opts.cutout ? dims.h : c.h;
     return '<img class="cat-art cat-' + c.id + '" src="' + src + '" width="' + w + '" height="' + h + '" style="--w:' + w + '" alt="' + esc(alt) + '"' +
       (opts.decorative ? ' aria-hidden="true"' : '') + ' decoding="async" draggable="false">';
   }

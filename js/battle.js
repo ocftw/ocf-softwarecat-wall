@@ -48,7 +48,7 @@
 
   function victoryHTML() {
     return '<div class="b-victory" role="group" aria-label="勝利畫面">' +
-      '<div class="v-team" aria-hidden="true">' + ART.CATS.map(function (c) { return ART.catImg(c.id, { decorative: true, cutout: true }); }).join('') + '</div>' +
+      '<div class="v-team" aria-hidden="true">' + ART.CATS.map(function (c) { return ART.catImg(c.id, { decorative: true, cutout: true, plain: true }); }).join('') + '</div>' +
       '<h2 tabindex="-1">謝謝你和軟體貓<br>一起守住開放<span class="cursor" aria-hidden="true">_</span></h2>' +
       '<div class="v-actions">' +
       '<button type="button" class="btn btn-primary" data-act="replay">再看一次</button>' +
@@ -59,7 +59,7 @@
 
   function build(useTimeline) {
     var cats = ART.CATS.map(function (c) {
-      return '<div class="b-cat" data-cat="' + c.id + '" style="--w:' + c.cut.w + '">' + ART.catImg(c.id, { alt: c.name, cutout: true }) + '</div>';
+      return '<div class="b-cat" data-cat="' + c.id + '" style="--w:' + (c.plainCut || c.cut).w + '">' + ART.catImg(c.id, { alt: c.name, cutout: true, plain: true }) + '</div>';
     }).join('');
     var signals = '';
     for (var s = 0; s < 8; s++) signals += '<div class="fx fx-signal"></div>';
@@ -96,7 +96,7 @@
   }
 
   function storyHTML() {
-    var c = function (id) { return ART.catImg(id, { decorative: true, cutout: true }); };
+    var c = function (id) { return ART.catImg(id, { decorative: true, cutout: true, plain: true }); };
     var panels = [
       ['封閉怪獸逼近城市，警報響起。', bossHTML()],
       ['軟體貓輪番上場：自由貓喊話、安全貓舉盾。', c('freedom') + c('security')],
