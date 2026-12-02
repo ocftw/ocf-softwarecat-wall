@@ -187,22 +187,24 @@
     var box = el('div', 'gm-result');
     box.setAttribute('role', 'group');
     box.setAttribute('aria-label', '小遊戲結果');
-    // 直接列出三題結果：每題一條進度條（左邊答案 x%／右邊答案 y%）
+    // 直接列出三題結果，進度條樣式和遊戲畫面一樣（左邊起點、右邊好的答案，條內顯示右邊答案的百分比）
     var res = el('div', 'gm-line gm-results');
     res.style.setProperty('--d', '0.4s');
     QUESTIONS.forEach(function (Q, k) {
       var v = values[k] || 0;
       var row = el('div', 'gm-res');
       row.setAttribute('role', 'img');
-      row.setAttribute('aria-label', Q.q + Q.a + ' ' + v + '%，' + Q.b + ' ' + (100 - v) + '%');
-      var lab = el('div', 'gm-res-lab');
-      lab.appendChild(el('span', 'gm-res-b', Q.b + ' ' + (100 - v) + '%'));
-      lab.appendChild(el('b', 'gm-res-a', Q.a + ' ' + v + '%'));
-      row.appendChild(lab);
-      var tr = el('div', 'gm-res-track');
-      var fl = el('div', 'gm-res-fill'); fl.style.setProperty('--v', v / 100);
-      tr.appendChild(fl);
-      row.appendChild(tr);
+      row.setAttribute('aria-label', Q.q + Q.b + ' ' + (100 - v) + '%，' + Q.a + ' ' + v + '%');
+      row.appendChild(el('p', 'gm-res-q', Q.q));
+      var track = el('div', 'gm-track');
+      var fill = el('div', 'gm-fill gm-res-fill2'); fill.style.setProperty('--v', v / 100);
+      track.appendChild(fill);
+      track.appendChild(el('span', 'gm-pct', Q.a + ' ' + v + '%'));
+      row.appendChild(track);
+      var ends = el('div', 'gm-ends');
+      ends.appendChild(el('span', 'gm-end gm-end-b', Q.b));
+      ends.appendChild(el('span', 'gm-end gm-end-a', Q.a + ' →'));
+      row.appendChild(ends);
       res.appendChild(row);
     });
     box.appendChild(res);
