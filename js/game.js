@@ -9,7 +9,7 @@
 
   var DURATION = 6;    // 每題秒數
   var STEP = 2;        // 每按一下增加的百分比
-  var BOSS_PRESSES = 3; // 選封閉怪獸時：每題從 100% 開始，每按 3 下才降 1%
+  var BOSS_PRESSES = 3; // 選封閉怪獸時：一樣從 0 開始，但每點 3 下才推動 1%
   // a = 好的那一端（進度條右邊，越點越接近），b = 進度條左邊（起點）
   // result 依「a 的百分比」由高到低對應三種結果
   var QUESTIONS = [
@@ -76,7 +76,7 @@
     idx++;
     if (idx >= QUESTIONS.length) { showResult(); return; }
     var Q = QUESTIONS[idx];
-    value = cat.mystery ? 100 : 0;
+    value = 0;
     presses = 0;
     root.innerHTML = '';
     var stage = el('div', 'gm-stage');
@@ -107,22 +107,22 @@
     track.appendChild(pct);
     bar.appendChild(track);
     var ends = el('div', 'gm-ends');
-    // 左邊是起點（b），右邊是好的那一端（a）；一般角色越點越往右，怪獸從右邊被拉回左邊
-    ends.appendChild(el('span', 'gm-end gm-end-b', (cat.mystery ? '← ' : '') + Q.b));
-    ends.appendChild(el('span', 'gm-end gm-end-a', Q.a + (cat.mystery ? '' : ' →')));
+    // 左邊是起點（b），右邊是好的那一端（a）；大家都從 0 開始越點越往右，怪獸推得特別慢
+    ends.appendChild(el('span', 'gm-end gm-end-b', Q.b));
+    ends.appendChild(el('span', 'gm-end gm-end-a', Q.a + ' →'));
     bar.appendChild(ends);
     panel.appendChild(bar);
 
     // 點畫面任何地方都算一下；中間的大按鈕是視覺焦點，也讓鍵盤使用者能用 Enter／空白鍵玩
     var kb = el('button', 'gm-k', '點！');
     kb.type = 'button';
-    kb.setAttribute('aria-label', '推往「' + (cat.mystery ? Q.b : Q.a) + '」（連續點擊）');
+    kb.setAttribute('aria-label', '推往「' + Q.a + '」（連續點擊）');
     kb.addEventListener('click', function (e) { if (e.detail === 0) press(); }); // 鍵盤 Enter／空白鍵觸發
     panel.appendChild(kb);
     panel.appendChild(el('p', 'gm-hint', cat.mystery ? '快連點！每 ' + BOSS_PRESSES + ' 下才推動 1%……' : '快連點！'));
     stage.addEventListener('pointerdown', function (e) { if (e.button > 0) return; e.preventDefault(); press(); });
     var live = el('p', 'sr-only'); live.setAttribute('aria-live', 'polite'); live.className = 'sr-only gm-live';
-    live.textContent = '第 ' + (idx + 1) + ' 題：' + Q.q + (cat.mystery ? '從「' + Q.a + '」100% 開始，連續點擊推往「' + Q.b + '」，每 ' + BOSS_PRESSES + ' 下降 1%，' : '連續點擊推往「' + Q.a + '」，') + DURATION + ' 秒。';
+    live.textContent = '第 ' + (idx + 1) + ' 題：' + Q.q + '連續點擊推往「' + Q.a + '」，' + (cat.mystery ? '每 ' + BOSS_PRESSES + ' 下才推動 1%，' : '') + DURATION + ' 秒。';
     panel.appendChild(live);
     stage.appendChild(panel);
     root.appendChild(stage);
@@ -145,7 +145,7 @@
   function press() {
     if (!running) return;
     presses++;
-    if (cat.mystery) { if (presses % BOSS_PRESSES === 0) value = Math.max(0, value - 1); }
+    if (cat.mystery) { if (presses % BOSS_PRESSES === 0) value = Math.min(100, value + 1); }
     else value = Math.min(100, value + STEP);
     var Q = QUESTIONS[idx];
     var fill = $('.gm-fill'); if (fill) fill.style.transform = 'scaleX(' + (value / 100) + ')';
