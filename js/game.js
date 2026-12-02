@@ -208,7 +208,7 @@
     box.appendChild(res);
     var lines = [
       ['gm-r3', '這是你想像中的世界嗎？'],
-      ['gm-r4', '是大家想像中的未來嗎？'],
+      ['gm-r4', '和大家想像中的未來一樣嗎？'],
       ['gm-r5', '請支持 OCF 讓更多討論發生']
     ];
     lines.forEach(function (l, i) {
