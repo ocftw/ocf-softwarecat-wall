@@ -1,6 +1,6 @@
 /*
  * 軟體貓戰隊｜三題大哉問連打小遊戲
- * 每題 6 秒，用滑鼠（手機用手指）連點畫面，讓進度條往左邊的選項推進，每點一下 +2。
+ * 每題 6 秒，用滑鼠（手機用手指）連點畫面，進度條從左邊往右邊（好的那一端）推進，每點一下 +2。
  * 三題結束後顯示全黑結果畫面，再接大戰動畫。
  */
 (function () {
@@ -10,10 +10,11 @@
   var DURATION = 6;    // 每題秒數
   var STEP = 2;        // 每按一下增加的百分比
   var BOSS_PRESSES = 3; // 選封閉怪獸時：每題從 100% 開始，每按 3 下才降 1%
-  // a = 進度條左端（連打推往這邊），b = 右端；result 依數值由高到低對應三種結果
+  // a = 好的那一端（進度條右邊，越點越接近），b = 進度條左邊（起點）
+  // result 依「a 的百分比」由高到低對應三種結果
   var QUESTIONS = [
-    { q: '網路言論應該……', a: '被管制', b: '不受管制',
-      result: ['網路言論受到管制', '網路言論有一些規範', '網路言論不受管制'] },
+    { q: '網路言論應該……', a: '不受管制', b: '被管制',
+      result: ['網路言論不受管制', '網路言論有一些規範', '網路言論受到管制'] },
     { q: '軟體都應該要……', a: '開源', b: '不開源',
       result: ['軟體都是開源的', '開源和不開源的軟體並存', '軟體幾乎都不開源'] },
     { q: '政府資料都要……', a: '開放', b: '不開放',
@@ -106,8 +107,9 @@
     track.appendChild(pct);
     bar.appendChild(track);
     var ends = el('div', 'gm-ends');
-    ends.appendChild(el('span', 'gm-end gm-end-a', (cat.mystery ? '' : '← ') + Q.a));
-    ends.appendChild(el('span', 'gm-end gm-end-b', Q.b + (cat.mystery ? ' →' : '')));
+    // 左邊是起點（b），右邊是好的那一端（a）；一般角色越點越往右，怪獸從右邊被拉回左邊
+    ends.appendChild(el('span', 'gm-end gm-end-b', (cat.mystery ? '← ' : '') + Q.b));
+    ends.appendChild(el('span', 'gm-end gm-end-a', Q.a + (cat.mystery ? '' : ' →')));
     bar.appendChild(ends);
     panel.appendChild(bar);
 
@@ -194,8 +196,8 @@
       row.setAttribute('role', 'img');
       row.setAttribute('aria-label', Q.q + Q.a + ' ' + v + '%，' + Q.b + ' ' + (100 - v) + '%');
       var lab = el('div', 'gm-res-lab');
-      lab.appendChild(el('b', 'gm-res-a', Q.a + ' ' + v + '%'));
       lab.appendChild(el('span', 'gm-res-b', Q.b + ' ' + (100 - v) + '%'));
+      lab.appendChild(el('b', 'gm-res-a', Q.a + ' ' + v + '%'));
       row.appendChild(lab);
       var tr = el('div', 'gm-res-track');
       var fl = el('div', 'gm-res-fill'); fl.style.setProperty('--v', v / 100);
