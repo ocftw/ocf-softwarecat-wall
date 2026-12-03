@@ -189,6 +189,7 @@
     box.setAttribute('role', 'group');
     box.setAttribute('aria-label', '小遊戲結果');
     // 直接列出三題結果，進度條樣式和遊戲畫面一樣（左邊起點、右邊好的答案，條內顯示右邊答案的百分比）
+    if (opts.onFinish) opts.onFinish(values.slice());
     var wraps = [];
     var res = el('div', 'gm-line gm-results');
     res.style.setProperty('--d', '0.4s');

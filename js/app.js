@@ -30,6 +30,8 @@
   var K_LAST = 'ocf-catwall-last-submit';
   var K_SOUND = 'ocf-catwall-sound';
   var K_DRAFT = 'ocf-catwall-draft';
+  var K_POSTED = 'ocf-catwall-posted-cat'; // 這個瀏覽器送出過留言（記最後一次選的角色，給「玩小遊戲解鎖」用）
+  var K_PLAYED = 'ocf-catwall-game-done';  // 這個瀏覽器玩完過小遊戲 → 大戰動畫解鎖
 
   var state = {
     cat: null,
@@ -564,7 +566,7 @@
         prop_id: propId,
         pending: true
       };
-      if (!honeypot) { state.mine.unshift(entry); Store.set(K_MINE, state.mine.slice(0, 20)); }
+      if (!honeypot) { state.mine.unshift(entry); Store.set(K_MINE, state.mine.slice(0, 20)); Store.set(K_POSTED, entry.cat_id); }
       state.lastEntry = entry;
       // 留言已經送出：先清空表單，自拍動畫就算出錯也不會被當成送出失敗
       msgEl.value = ''; nameEl.value = ''; $('#f-anon').checked = false; nameEl.disabled = false;
@@ -866,6 +868,7 @@
     if (!window.CatGame || !entry) return;
     window.CatGame.open({
       cat: entry.cat_id, onDone: openBattle, onSkip: function () { $('#wall-title').focus(); },
+      onFinish: function () { Store.set(K_PLAYED, true); renderWall(); },
       submitResult: function (values) { return Api.saveGame(entry.cat_id, values); }
     });
   }
@@ -944,13 +947,31 @@
     $('#wall-count').textContent = count;
     $('#nav-count').textContent = count;
     $('#hero-count').textContent = count;
-    var bb = $('#battle-btn');
-    bb.disabled = false; $('#battle-btn-text').textContent = '播放大戰動畫';
+    // 大戰動畫：留言並玩完小遊戲才解鎖；留過言但略過小遊戲的人，按鈕改成重玩小遊戲
+    var bb = $('#battle-btn'), bt = $('#battle-btn-text');
+    var bs = battleState();
+    bb.disabled = bs === 'locked';
+    bt.textContent = bs === 'open' ? '播放大戰動畫' : bs === 'game' ? '玩小遊戲解鎖大戰動畫' : '留言並完成小遊戲後解鎖大戰動畫';
     var pn = $('#pending-note');
     if (pending) {
       pn.hidden = false;
       pn.textContent = '你有 ' + pending + ' 個留言正在審核中（虛線框、條紋進度），通過後才會計入進度並公開給所有人。';
     } else pn.hidden = true;
+  }
+
+  function battleState() {
+    if (Store.get(K_PLAYED, false)) return 'open';
+    return postedCat() ? 'game' : 'locked';
+  }
+  // 這次改版前就留過言的人沒有 K_POSTED，改用還在審核中的自己的留言
+  function postedCat() {
+    var c = Store.get(K_POSTED, null) || (state.mine[0] && state.mine[0].cat_id);
+    return c && ART.CAT_MAP[c] ? c : null;
+  }
+  function onBattleBtn() {
+    var bs = battleState();
+    if (bs === 'open') openBattle();
+    else if (bs === 'game') startGame({ cat_id: postedCat() });
   }
 
   /* ---------- 對話框 ---------- */
@@ -985,7 +1006,7 @@
         if (state.scene !== 'wall') go('wall'); else refresh();
       });
     });
-    $('#proto-clear').addEventListener('click', function () { state.mine = []; Store.del(K_MINE); Store.del(K_LAST); renderWall(); });
+    $('#proto-clear').addEventListener('click', function () { state.mine = []; Store.del(K_MINE); Store.del(K_LAST); Store.del(K_POSTED); Store.del(K_PLAYED); renderWall(); });
     mark();
   }
 
@@ -1023,7 +1044,7 @@
     $('#msg-dialog').addEventListener('click', function (e) { if (e.target === this) closeDialog(); });
     $('#msg-dialog').addEventListener('close', function () { if (dlgReturn && dlgReturn.focus) dlgReturn.focus(); });
 
-    $('#battle-btn').addEventListener('click', openBattle);
+    $('#battle-btn').addEventListener('click', onBattleBtn);
 
     setupProto();
 
