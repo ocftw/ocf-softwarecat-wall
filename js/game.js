@@ -248,7 +248,7 @@
     var battle = el('button', 'btn btn-battle', '看軟體貓大戰怪獸');
     battle.type = 'button';
     battle.addEventListener('click', toBattle);
-    var ocf = el('a', 'btn btn-ghost gm-ocf', '支持更多');
+    var ocf = el('a', 'btn btn-ghost gm-ocf', '捐款支持');
     ocf.href = 'https://neti.cc/0waZmWj'; ocf.target = '_blank'; ocf.rel = 'noopener';
     acts.appendChild(battle); acts.appendChild(ocf);
     box.appendChild(acts);
