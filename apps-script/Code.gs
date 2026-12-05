@@ -1,8 +1,10 @@
 /**
  * 軟體貓戰隊｜OCF 支持留言板 — Google Apps Script 後端
  *
- * 公開網頁 → POST 到這個 Web App → 寫入 Google Sheets（status = pending）
- * 管理者在試算表把 status 改成 approved → 網頁 GET 只取得 approved 留言
+ * 公開網頁 → POST 到這個 Web App → 寫入 Google Sheets
+ *   AUTO_APPROVE = true：直接 approved，馬上公開；看到垃圾留言時把 status 改成 rejected 就會撤下
+ *   AUTO_APPROVE = false：先 pending，管理者把 status 改成 approved 才公開
+ * 網頁 GET 只取得 approved 留言
  * 小遊戲結果 → POST type=game → 寫入 game 工作表（不需審核，只有數字）→ GET action=stats 取得大家的平均
  *
  * 部署：擴充功能 → Apps Script → 貼上本檔 → 執行 setup() 一次
@@ -16,6 +18,7 @@ var COL = { id: 1, created_at: 2, cat_id: 3, message: 4, display_name: 5, anonym
 var CAT_IDS = ['freedom', 'security', 'captain', 'keyboard', 'global', 'boss']; // boss：封閉怪獸，也可以選來留言
 var PROP_IDS = ['meat', 'slippers', 'kernel-book', 'cathedral-book', 'cable', 'usb', 'forkmosa-bottle']; // 自拍道具，空字串代表不加
 var STATUSES = ['pending', 'approved', 'rejected'];
+var AUTO_APPROVE = true;          // true：留言送出就直接公開（不先審核）；要恢復先審後公開就改成 false 再重新部署
 var MESSAGE_MAX = 120;
 var NAME_MAX = 24;
 var ANON_NAME = '匿名夥伴';
@@ -57,6 +60,7 @@ function setup() {
 function doGet(e) {
   var action = (e && e.parameter && e.parameter.action) || 'list';
   if (action === 'stats') return json_(gameStats_());
+  if (action === 'config') return json_({ ok: true, auto_approve: AUTO_APPROVE });
   if (action !== 'list') return json_({ ok: false, error: 'unknown_action' });
   var cache = CacheService.getScriptCache();
   var cached = cache.get(LIST_CACHE_KEY);
@@ -94,7 +98,7 @@ function buildPublicList_() {
   return { ok: true, count: messages.length, messages: messages };
 }
 
-/* ---------- POST：新留言（一律 pending） ---------- */
+/* ---------- POST：新留言（AUTO_APPROVE 決定直接公開或先 pending） ---------- */
 function doPost(e) {
   var data;
   try {
@@ -147,6 +151,7 @@ function doPost(e) {
 
     var id = Utilities.getUuid();
     var now = new Date().toISOString();
+    var status = AUTO_APPROVE ? 'approved' : 'pending';
     sheet_().appendRow([
       id,
       now,
@@ -154,13 +159,14 @@ function doPost(e) {
       formulaGuard_(message),
       formulaGuard_(name),
       anonymous ? 'TRUE' : 'FALSE',
-      'pending',
-      '',
+      status,
+      AUTO_APPROVE ? now : '',
       propId
     ]);
     SpreadsheetApp.flush();
     cache.put(dupKey, '1', DUPLICATE_WINDOW_SECONDS);
-    return json_({ ok: true, id: id, status: 'pending' });
+    if (AUTO_APPROVE) cache.remove(LIST_CACHE_KEY); // 讓新留言馬上出現在公開清單
+    return json_({ ok: true, id: id, status: status });
   } finally {
     lock.releaseLock();
   }

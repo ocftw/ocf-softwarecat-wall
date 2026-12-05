@@ -1,6 +1,6 @@
 # 軟體貓戰隊 - 支持 OCF 留言板
 
-軟體貓戰隊是 [開放文化基金會 OCF](https://ocf.tw/) 的支持留言活動，為避免垃圾留言，發言會經審核後公開。
+軟體貓戰隊是 [開放文化基金會 OCF](https://ocf.tw/) 的支持留言活動。目前留言送出就直接公開（`apps-script/Code.gs` 的 `AUTO_APPROVE = true`），看到垃圾留言再撤下；要恢復先審後公開，把它改成 `false` 再重新部署。
 
 > 這是 `game-mode` 分支：照片掛上作戰牆後，先玩三題「大哉問」連打小遊戲、看結果，再播放大戰動畫。`main` 分支仍是「累積 50 則已核准留言才解鎖大戰動畫」的版本。
 
@@ -158,7 +158,7 @@ python3 tools/cutout-cards.py source/cards
 
 已經建好試算表的話，在 Apps Script 編輯器再執行一次 `setup()`，第 9 欄會補上 `prop_id` 標題，原有資料不受影響。
 
-審核方式：直接在試算表把 `status` 從 `pending` 改成 `approved` 或 `rejected`。欄位有下拉選單與顏色標示。改完後公開作戰牆最多 60 秒內更新。
+審核方式：直接在試算表改 `status`。`AUTO_APPROVE = true` 時新留言一進來就是 `approved`，看到垃圾或廣告就改成 `rejected` 撤下；`AUTO_APPROVE = false` 時新留言是 `pending`，改成 `approved` 才公開。欄位有下拉選單與顏色標示。改完後公開作戰牆最多 60 秒內更新。
 
 公開網頁只會拿到 `id`、`created_at`、`cat_id`、`message`、`display_name`、`prop_id`（匿名時一律是「匿名夥伴」）。`status`、`approved_at`、`anonymous` 原值與任何其他欄位都不會傳回前臺。系統本身不收集 email 或 IP。
 
@@ -190,7 +190,7 @@ node tools/sync-gs.js           # 把同一份規則複製進 apps-script/Code.g
 
 再把 `Code.gs` 貼回 Apps Script，用「管理部署作業 → 新版本」重新部署。
 
-自動檢查擋不住所有情況（例如諧音、新的網路用語、人身攻擊但沒用髒話），所以留言仍然預設 `pending`，需要人工審核。
+自動檢查擋不住所有情況（例如諧音、新的網路用語、人身攻擊但沒用髒話），所以 `AUTO_APPROVE = true` 時要定期看一下試算表，把不適合的留言改成 `rejected`。
 
 ## 網頁安全設定（放上 GitHub 前已完成）
 

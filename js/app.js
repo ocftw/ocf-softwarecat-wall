@@ -122,7 +122,7 @@
       }
       if (!Api.usesEndpoint()) {
         // 示範模式（沒設端點，或原型控制切到示範筆數）：只存在這臺裝置，不會寫進試算表
-        return wait(500).then(function () { return { ok: true, id: 'local-' + Date.now().toString(36), status: 'pending' }; });
+        return wait(500).then(function () { return { ok: true, id: 'local-' + Date.now().toString(36), status: 'approved' }; });
       }
       return fetch(CFG.ENDPOINT, {
         method: 'POST',
@@ -564,7 +564,9 @@
         message: message,
         display_name: anon || !name ? ANON : name,
         prop_id: propId,
-        pending: true
+        // 後端設成直接公開時回傳 approved：不顯示審核中，等正式清單帶回這則就從「自己的留言」移除
+        approved: res.status === 'approved',
+        pending: res.status !== 'approved'
       };
       if (!honeypot) { state.mine.unshift(entry); Store.set(K_MINE, state.mine.slice(0, 20)); Store.set(K_POSTED, entry.cat_id); }
       state.lastEntry = entry;
@@ -718,6 +720,9 @@
   }
 
   function runPrint(entry) {
+    $('#print-review').textContent = entry.pending
+      ? '留言已送出，正在等待工作人員審核。通過後所有人都會在作戰牆上看到它。'
+      : '留言已送出，掛上作戰牆後所有人都看得到。';
     var c = ART.CAT_MAP[entry.cat_id];
     var ov = $('#print-overlay');
     var sc = $('#selfie-cat'), cw = $('#camera-wrap'), flash = $('#flash');
@@ -916,10 +921,10 @@
   function renderWall(opts) {
     opts = opts || {};
     var count = state.approved.length;
-    var pending = state.mine.length;
+    var pending = state.mine.filter(function (m) { return !m.approved; }).length;
     var grid = $('#board-grid');
     grid.textContent = '';
-    var all = state.mine.map(function (m) { return Object.assign({ pending: true }, m); }).concat(state.approved.slice().reverse());
+    var all = state.mine.map(function (m) { return Object.assign({}, m, { pending: !m.approved }); }).concat(state.approved.slice().reverse());
     all.forEach(function (m, i) {
       var h = hash(m.id + m.cat_id);
       var item = el('button', 'wall-item' + (m.pending ? ' is-pending' : ''));
